@@ -10,9 +10,11 @@ interface Props {
   title: string;
   description: string;
   current?: Page;
+  /** Без сайдбара и меню сайта: у страницы своя навигация (кейсы) */
+  bare?: boolean;
 }
 
-const { title, description, current } = Astro.props;
+const { title, description, current, bare = false } = Astro.props;
 ---
 
 <!doctype html>
@@ -45,11 +47,19 @@ const { title, description, current } = Astro.props;
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    <Sidebar current={current} />
-    <MobileNav current={current} />
-    <main class="main">
-      <slot />
-    </main>
+    {
+      bare ? (
+        <slot />
+      ) : (
+        <>
+          <Sidebar current={current} />
+          <MobileNav current={current} />
+          <main class="main">
+            <slot />
+          </main>
+        </>
+      )
+    }
   </body>
 </html>
 

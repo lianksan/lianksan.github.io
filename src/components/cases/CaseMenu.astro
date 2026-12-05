@@ -1,0 +1,185 @@
+---
+import { nav } from '../../data/site';
+import type { CaseChapter } from '../../data/stories/types';
+
+interface Props {
+  chapters: CaseChapter[];
+}
+
+const { chapters } = Astro.props;
+---
+
+<!--
+  Меню кейса вместо сайдбара сайта: «All cases» и оглавление по главам.
+  Пункт текущего раздела подсвечивается при прокрутке (скрипт ниже).
+  На мобилке остаётся только ссылка назад.
+-->
+<aside class="case-menu">
+  <a class="case-menu__back link h3" href={nav.cases}>
+    <img src="/icons/back.svg" width="13.5" height="11.5" alt="" />
+    All cases
+  </a>
+
+  <nav class="case-menu__toc" aria-label="Case contents">
+    <ul>
+      {
+        chapters.map((chapter) => (
+          <li>
+            <a class="link link--secondary" href={`#${chapter.id}`} data-toc={chapter.id}>
+              {chapter.title}
+            </a>
+            {chapter.steps && (
+              <ul>
+                {chapter.steps.map((step) => (
+                  <li>
+                    <a class="link link--secondary" href={`#${step.id}`} data-toc={step.id} data-toc-parent={chapter.id}>
+                      {step.title}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</aside>
+
+<script>
+  let cleanup: (() => void) | undefined;
+
+  function setup() {
+    cleanup?.();
+    cleanup = undefined;
+
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('.case-menu [data-toc]')];
+    if (!links.length) return;
+    const targets = links
+      .map((link) => document.getElementById(link.dataset.toc!))
+      .filter((el): el is HTMLElement => !!el);
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      // Текущий раздел — последний, чей заголовок поднялся выше трети экрана
+      const line = innerHeight / 3;
+      let current = targets[0];
+      for (const el of targets) if (el.getBoundingClientRect().top <= line) current = el;
+      // В самом низу страницы — последний раздел, даже если его заголовок не дошёл до линии
+      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) current = targets[targets.length - 1];
+
+      const active = links.find((l) => l.dataset.toc === current.id);
+      for (const link of links) {
+        if (link === active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+        link.toggleAttribute('data-toc-open', link.dataset.toc === active?.dataset.tocParent);
+      }
+    };
+    const schedule = () => (frame ||= requestAnimationFrame(update));
+
+    update();
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    cleanup = () => {
+      cancelAnimationFrame(frame);
+      removeEventListener('scroll', schedule);
+      removeEventListener('resize', schedule);
+    };
+  }
+
+  // astro:page-load при первом открытии может сработать раньше этого скрипта — запускаем и сразу
+  setup();
+  document.addEventListener('astro:page-load', setup);
+  document.addEventListener('astro:before-swap', () => {
+    cleanup?.();
+    cleanup = undefined;
+  });
+</script>
+
+<style>
+  .case-menu {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    height: 100dvh;
+    padding: 32px 40px 34px;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+
+  .case-menu__back {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    height: 44px;
+  }
+
+  .case-menu__toc ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Главы через 4 px, подглавы вплотную и с отступом 28 px */
+  .case-menu__toc > ul > li + li {
+    margin-top: 4px;
+  }
+
+  .case-menu__toc ul ul {
+    padding-left: 28px;
+  }
+
+  .case-menu__toc a {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    height: 32px;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+
+  /* Текущий раздел и его глава — тёмным; у текущего ещё и подложка */
+  .case-menu__toc a[aria-current],
+  .case-menu__toc a[data-toc-open] {
+    color: var(--color-primary);
+    text-decoration-color: currentColor;
+  }
+
+  .case-menu__toc a[aria-current]::before {
+    content: '';
+    position: absolute;
+    inset: 0 -12px;
+    border-radius: 4px;
+    background: rgba(17, 17, 17, 0.05);
+  }
+
+  @media (max-width: 1279px) {
+    .case-menu {
+      padding: 28px 28px 22px;
+      gap: 16px;
+    }
+
+    .case-menu__back {
+      height: 40px;
+    }
+  }
+
+  /* Мобилка: строка со ссылкой назад сверху, оглавления нет */
+  @media (max-width: 959px) {
+    .case-menu {
+      position: static;
+      height: auto;
+      padding: 0 16px;
+    }
+
+    .case-menu__toc {
+      display: none;
+    }
+  }
+</style>

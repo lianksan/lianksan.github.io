@@ -1,0 +1,21 @@
+---
+import CaseText from './CaseText.astro';
+import CaseGallery from './CaseGallery.astro';
+import type { CaseBlock } from '../../data/stories/types';
+
+interface Props {
+  blocks: CaseBlock[];
+}
+
+const { blocks } = Astro.props;
+---
+
+{
+  blocks.map((block) =>
+    block.type === 'text' ? (
+      <CaseText paragraphs={block.paragraphs} />
+    ) : (
+      <CaseGallery images={block.images} columns={block.columns} width={block.width} style={block.style} />
+    ),
+  )
+}

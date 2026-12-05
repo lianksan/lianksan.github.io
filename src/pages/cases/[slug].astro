@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import CaseMenu from '../../components/cases/CaseMenu.astro';
+import CaseStory from '../../components/cases/CaseStory.astro';
+import { stories } from '../../data/stories';
+import type { CaseStory as Story } from '../../data/stories/types';
+
+export function getStaticPaths() {
+  return stories.map((story) => ({ params: { slug: story.slug }, props: { story } }));
+}
+
+const { story } = Astro.props as { story: Story };
+---
+
+<!-- Страница кейса: слева меню кейса (назад и оглавление), справа содержимое -->
+<Base title={`${story.name} case study — Paulik`} description={story.description} bare>
+  <div class="case-page">
+    <CaseMenu chapters={story.chapters} />
+    <main class="case-page__content">
+      <CaseStory story={story} />
+    </main>
+  </div>
+  <Lightbox />
+</Base>
+
+<style>
+  .case-page {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .case-page__content {
+    padding: 40px 40px 120px;
+  }
+
+  @media (max-width: 1279px) {
+    .case-page__content {
+      padding: 28px 28px 96px;
+    }
+  }
+
+  /* Мобилка: ссылка назад над содержимым */
+  @media (max-width: 959px) {
+    .case-page {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .case-page__content {
+      padding: 16px 16px 72px;
+    }
+  }
+</style>

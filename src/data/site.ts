@@ -43,7 +43,7 @@ export const products: Product[] = [
     wideIcon: true,
   },
   {
-    name: 'Mononoise',
+    name: 'Ambienty',
     href: 'https://apps.apple.com/lt/app/mononoise/id6748365867',
     description: 'Mind-calming sounds',
     category: 'ios',

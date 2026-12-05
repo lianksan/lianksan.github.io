@@ -1,0 +1,55 @@
+---
+import LinkedText from '../LinkedText.astro';
+import type { CaseParagraph } from '../../data/stories/types';
+
+interface Props {
+  paragraphs: CaseParagraph[];
+}
+
+const { paragraphs } = Astro.props;
+---
+
+<div class="case-text body">
+  {
+    paragraphs.map((p) =>
+      typeof p === 'string' ? (
+        <p>
+          <LinkedText text={p} />
+        </p>
+      ) : (
+        <ul>
+          {p.list.map((item) => (
+            <li>
+              <LinkedText text={item} />
+            </li>
+          ))}
+        </ul>
+      ),
+    )
+  }
+</div>
+
+<style>
+  .case-text {
+    width: 100%;
+    max-width: var(--column-width);
+  }
+
+  /* Абзацы через 16 px, как в макете; список — вплотную к вводной фразе */
+  .case-text > * + * {
+    margin-top: 16px;
+  }
+
+  .case-text > p + ul {
+    margin-top: 4px;
+  }
+
+  .case-text ul {
+    margin-bottom: 0;
+    padding-left: 1.5em;
+  }
+
+  .case-text li + li {
+    margin-top: 4px;
+  }
+</style>

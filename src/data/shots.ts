@@ -194,8 +194,8 @@ export const shotSections: ShotSection[] = [
         ],
       },
       {
-        caption: '[Mononoise](https://apps.apple.com/lt/app/mononoise/id6748365867), an iOS app with ambient sounds for relaxing and focusing.',
-        rows: [[{ src: mononoise, ratio: '16 / 9', alt: 'Mononoise iOS app' }]],
+        caption: '[Ambienty](https://apps.apple.com/lt/app/mononoise/id6748365867), an iOS app with ambient sounds for relaxing and focusing.',
+        rows: [[{ src: mononoise, ratio: '16 / 9', alt: 'Ambienty iOS app' }]],
       },
     ],
   },

@@ -1,0 +1,158 @@
+---
+import { Image } from 'astro:assets';
+import Blocks from './CaseBlocks.astro';
+import type { CaseStory } from '../../data/stories/types';
+
+interface Props {
+  story: CaseStory;
+}
+
+const { story } = Astro.props;
+---
+
+<!--
+  Содержимое кейса по макету: вступление (превью, заголовок, описание, ссылки) и главы.
+  Глава — заголовок H1 и блоки, подглава — H2 и блоки. Отступы: 88 px между главами,
+  48 px от заголовка главы и между подглавами, 28 px внутри подглавы.
+-->
+<article class="story">
+  <header class="story__intro">
+    <Image
+      class="story__preview"
+      src={story.cover}
+      alt=""
+      widths={[400, 800]}
+      sizes="400px"
+      loading="eager"
+    />
+    <h1 class="h2">{story.name} — {story.tagline}</h1>
+    <p class="body">{story.summary}</p>
+    {
+      story.links?.length && (
+        <ul class="story__links">
+          {story.links.map((l) => (
+            <li>
+              <a class="link link--accent external external--large h3" href={l.href} target="_blank" rel="noopener">
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+  </header>
+
+  {
+    story.chapters.map((chapter) => (
+      <section class="story__chapter" aria-labelledby={chapter.id}>
+        <h2 class="story__h1 h1" id={chapter.id}>
+          {chapter.title}
+        </h2>
+        {chapter.blocks && <Blocks blocks={chapter.blocks} />}
+        {chapter.steps?.map((step) => (
+          <section class="story__step" aria-labelledby={step.id}>
+            <h3 class="story__h2 h2" id={step.id}>
+              {step.title}
+            </h3>
+            <Blocks blocks={step.blocks} />
+          </section>
+        ))}
+      </section>
+    ))
+  }
+</article>
+
+<style>
+  .story {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 88px;
+  }
+
+  .story__intro {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    width: 100%;
+    max-width: var(--column-width);
+  }
+
+  .story__preview {
+    width: 400px;
+    max-width: 100%;
+    height: auto;
+    border-radius: 20px;
+  }
+
+  .story__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .story__chapter,
+  .story__step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 960px;
+  }
+
+  .story__chapter {
+    gap: 48px;
+  }
+
+  .story__step {
+    gap: 28px;
+  }
+
+  .story__h1,
+  .story__h2 {
+    width: 100%;
+    max-width: var(--column-width);
+    /* Переход из оглавления: заголовок не прилипает к краю экрана */
+    scroll-margin-top: 40px;
+  }
+
+  @media (max-width: 1279px) {
+    .story {
+      gap: 72px;
+    }
+
+    .story__chapter {
+      gap: 40px;
+    }
+
+    .story__step {
+      gap: 24px;
+    }
+  }
+
+  @media (max-width: 959px) {
+    .story {
+      gap: 56px;
+    }
+
+    .story__chapter {
+      gap: 32px;
+    }
+
+    .story__intro {
+      gap: 20px;
+    }
+
+    .story__preview {
+      border-radius: 12px;
+    }
+
+    .story__h1,
+    .story__h2 {
+      scroll-margin-top: 16px;
+    }
+  }
+</style>
