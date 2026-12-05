@@ -11,7 +11,8 @@ const { chapters } = Astro.props;
 
 <!--
   Меню кейса вместо сайдбара сайта: «All cases» и оглавление по главам.
-  Пункт текущего раздела подсвечивается при прокрутке (скрипт ниже).
+  Подсвечены пункты всех разделов, которые сейчас видны на экране; серая подложка
+  растягивается на них и плавно едет за прокруткой. Клик по пункту — быстрая анимированная прокрутка.
   На мобилке остаётся только ссылка назад.
 -->
 <aside class="case-menu">
@@ -21,6 +22,7 @@ const { chapters } = Astro.props;
   </a>
 
   <nav class="case-menu__toc" aria-label="Case contents">
+    <span class="case-menu__highlight" aria-hidden="true"></span>
     <ul>
       {
         chapters.map((chapter) => (
@@ -32,7 +34,7 @@ const { chapters } = Astro.props;
               <ul>
                 {chapter.steps.map((step) => (
                   <li>
-                    <a class="link link--secondary" href={`#${step.id}`} data-toc={step.id} data-toc-parent={chapter.id}>
+                    <a class="link link--secondary" href={`#${step.id}`} data-toc={step.id}>
                       {step.title}
                     </a>
                   </li>
@@ -49,42 +51,112 @@ const { chapters } = Astro.props;
 <script>
   let cleanup: (() => void) | undefined;
 
+  const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /** Быстрая прокрутка к y: 250–500 мс в зависимости от расстояния, с замедлением в конце */
+  function scrollToY(y: number) {
+    const start = scrollY;
+    const distance = y - start;
+    if (reducedMotion() || Math.abs(distance) < 2) {
+      scrollTo(0, y);
+      return () => {};
+    }
+    const duration = Math.min(500, 250 + Math.abs(distance) / 40);
+    const t0 = performance.now();
+    let frame = requestAnimationFrame(function step(now) {
+      const t = Math.min((now - t0) / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 3);
+      scrollTo(0, start + distance * eased);
+      if (t < 1) frame = requestAnimationFrame(step);
+    });
+    return () => cancelAnimationFrame(frame);
+  }
+
   function setup() {
     cleanup?.();
     cleanup = undefined;
 
-    const links = [...document.querySelectorAll<HTMLAnchorElement>('.case-menu [data-toc]')];
-    if (!links.length) return;
-    const targets = links
-      .map((link) => document.getElementById(link.dataset.toc!))
-      .filter((el): el is HTMLElement => !!el);
+    const toc = document.querySelector<HTMLElement>('.case-menu__toc');
+    const highlight = toc?.querySelector<HTMLElement>('.case-menu__highlight');
+    const links = [...(toc?.querySelectorAll<HTMLAnchorElement>('[data-toc]') ?? [])];
+    if (!toc || !highlight || !links.length) return;
+    const targets = links.map((link) => document.getElementById(link.dataset.toc!));
 
     let frame = 0;
     const update = () => {
       frame = 0;
-      // Текущий раздел — последний, чей заголовок поднялся выше трети экрана
-      const line = innerHeight / 3;
-      let current = targets[0];
-      for (const el of targets) if (el.getBoundingClientRect().top <= line) current = el;
-      // В самом низу страницы — последний раздел, даже если его заголовок не дошёл до линии
-      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 2) current = targets[targets.length - 1];
+      // Раздел пункта — от его заголовка до следующего заголовка (любого уровня).
+      // Пункт подсвечен, если этот отрезок хоть немного виден на экране
+      const tops = targets.map((el) => (el ? el.getBoundingClientRect().top : Infinity));
+      const end = document.documentElement.getBoundingClientRect().bottom;
+      const visible = links.filter((_, i) => {
+        const top = tops[i];
+        const bottom = i + 1 < tops.length ? tops[i + 1] : end;
+        return top < innerHeight && bottom > 0;
+      });
 
-      const active = links.find((l) => l.dataset.toc === current.id);
       for (const link of links) {
-        if (link === active) link.setAttribute('aria-current', 'location');
+        if (visible.includes(link)) link.setAttribute('aria-current', 'location');
         else link.removeAttribute('aria-current');
-        link.toggleAttribute('data-toc-open', link.dataset.toc === active?.dataset.tocParent);
       }
+
+      if (!visible.length) {
+        highlight.style.opacity = '0';
+        return;
+      }
+      const first = visible[0];
+      const last = visible[visible.length - 1];
+      const top = first.offsetTop;
+      highlight.style.transform = `translateY(${top}px)`;
+      highlight.style.height = `${last.offsetTop + last.offsetHeight - top}px`;
+      highlight.style.opacity = '1';
     };
     const schedule = () => (frame ||= requestAnimationFrame(update));
 
+    // Первое положение подложки — без анимации, дальше она плавно едет
     update();
+    requestAnimationFrame(() => highlight.setAttribute('data-ready', ''));
+
+    let stopScroll: (() => void) | undefined;
+    const interrupt = () => {
+      stopScroll?.();
+      stopScroll = undefined;
+    };
+
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as Element).closest<HTMLAnchorElement>('[data-toc]');
+      if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const target = document.getElementById(link.dataset.toc!);
+      if (!target) return;
+      // Сами прокручиваем страницу — роутер Astro этот клик пропустит
+      event.preventDefault();
+      interrupt();
+      const margin = parseFloat(getComputedStyle(target).scrollMarginTop) || 0;
+      const y = Math.min(
+        target.getBoundingClientRect().top + scrollY - margin,
+        document.documentElement.scrollHeight - innerHeight,
+      );
+      stopScroll = scrollToY(y);
+      // Якорь в адресе, чтобы ссылкой на раздел можно было поделиться. Состояние роутера Astro сохраняем
+      history.replaceState(history.state, '', `#${target.id}`);
+    };
+
+    toc.addEventListener('click', onClick);
     addEventListener('scroll', schedule, { passive: true });
     addEventListener('resize', schedule);
+    // Пользователь сам крутит страницу — анимацию прокрутки отменяем
+    addEventListener('wheel', interrupt, { passive: true });
+    addEventListener('touchstart', interrupt, { passive: true });
+    addEventListener('keydown', interrupt);
     cleanup = () => {
       cancelAnimationFrame(frame);
+      interrupt();
+      toc.removeEventListener('click', onClick);
       removeEventListener('scroll', schedule);
       removeEventListener('resize', schedule);
+      removeEventListener('wheel', interrupt);
+      removeEventListener('touchstart', interrupt);
+      removeEventListener('keydown', interrupt);
     };
   }
 
@@ -119,6 +191,39 @@ const { chapters } = Astro.props;
     height: 44px;
   }
 
+  .case-menu__toc {
+    position: relative;
+    width: fit-content;
+  }
+
+  /* Подложка под видимыми пунктами: на 12 px шире списка с каждой стороны */
+  .case-menu__highlight {
+    position: absolute;
+    top: 0;
+    right: -12px;
+    left: -12px;
+    height: 0;
+    border-radius: 4px;
+    background: rgba(17, 17, 17, 0.05);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Исключение из «всё мгновенно»: подложка быстро и плавно едет за прокруткой */
+  .case-menu__highlight[data-ready] {
+    transition:
+      transform 0.18s ease-out,
+      height 0.18s ease-out,
+      opacity 0.18s ease-out !important;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .case-menu__highlight[data-ready] {
+      transition: none !important;
+    }
+  }
+
+  /* Без position у списков: offsetTop пунктов считается от .case-menu__toc, как и подложка */
   .case-menu__toc ul {
     margin: 0;
     padding: 0;
@@ -135,7 +240,6 @@ const { chapters } = Astro.props;
   }
 
   .case-menu__toc a {
-    position: relative;
     display: flex;
     align-items: center;
     width: fit-content;
@@ -144,19 +248,10 @@ const { chapters } = Astro.props;
     white-space: nowrap;
   }
 
-  /* Текущий раздел и его глава — тёмным; у текущего ещё и подложка */
-  .case-menu__toc a[aria-current],
-  .case-menu__toc a[data-toc-open] {
+  /* Пункты разделов, видимых на экране, — тёмным */
+  .case-menu__toc a[aria-current] {
     color: var(--color-primary);
     text-decoration-color: currentColor;
-  }
-
-  .case-menu__toc a[aria-current]::before {
-    content: '';
-    position: absolute;
-    inset: 0 -12px;
-    border-radius: 4px;
-    background: rgba(17, 17, 17, 0.05);
   }
 
   @media (max-width: 1279px) {
