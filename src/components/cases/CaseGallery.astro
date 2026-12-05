@@ -20,7 +20,11 @@ const sizesFor = (span: number) => {
       const span = Math.min(image.span ?? 1, columns);
       return (
         <div class="case-gallery__item" style={span > 1 ? `grid-column: span ${span}` : undefined}>
-          <CaseImage image={{ ...image, style: image.style ?? style }} sizes={sizesFor(span)} />
+          {'placeholder' in image ? (
+            <div class="case-gallery__placeholder" style={`aspect-ratio: ${image.ratio}`} role="img" aria-label={`${image.placeholder} (coming soon)`} />
+          ) : (
+            <CaseImage image={{ ...image, style: image.style ?? style }} sizes={sizesFor(span)} />
+          )}
         </div>
       );
     })
@@ -42,5 +46,17 @@ const sizesFor = (span: number) => {
 
   .case-gallery--wide {
     max-width: 960px;
+  }
+
+  /* Заглушка будущего материала, как в макете */
+  .case-gallery__placeholder {
+    border-radius: 20px;
+    background: var(--color-secondary);
+  }
+
+  @media (max-width: 959px) {
+    .case-gallery__placeholder {
+      border-radius: 12px;
+    }
   }
 </style>

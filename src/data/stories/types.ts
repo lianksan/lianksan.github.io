@@ -26,6 +26,17 @@ export type CaseImage = {
   style?: CaseImageStyle;
 };
 
+/**
+ * Заглушка на месте будущего материала: тёмно-серая плитка нужных пропорций, как в макете.
+ * Когда материал готов — заменить на картинку
+ */
+export type CasePlaceholder = {
+  placeholder: string;
+  /** Пропорции из макета, например '960 / 972' */
+  ratio: string;
+  span?: number;
+};
+
 /** Абзац или маркированный список */
 export type CaseParagraph = string | { list: string[] };
 
@@ -33,7 +44,7 @@ export type CaseBlock =
   | { type: 'text'; paragraphs: CaseParagraph[] }
   | {
       type: 'gallery';
-      images: CaseImage[];
+      images: (CaseImage | CasePlaceholder)[];
       /** Колонок в сетке; картинки переносятся на следующую строку сами */
       columns?: number;
       /** text — по колонке текста (760 px), wide — шире текста (960 px) */

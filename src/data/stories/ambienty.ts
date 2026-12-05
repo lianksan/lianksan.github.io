@@ -295,7 +295,7 @@ export const ambienty: CaseStory = {
         {
           type: 'text',
           paragraphs: [
-            'Later, I adapted the app for iPad and Mac in just a few prompts. As for what’s next, I’d like to:',
+            'Here’s a recording of the final app. As for what’s next, I’d like to:',
             {
               list: [
                 'make the app lighter and faster — its vibe-coded origins still show in occasional lags;',
@@ -304,6 +304,25 @@ export const ambienty: CaseStory = {
                 'add much more sound customization: speed, intensity and so on.',
               ],
             },
+          ],
+        },
+        // TODO: заглушки — заменить на запись приложения и скриншоты iPad и Mac
+        {
+          type: 'gallery',
+          width: 'wide',
+          images: [{ placeholder: 'Recording of the final app', ratio: '960 / 972' }],
+        },
+        {
+          type: 'text',
+          paragraphs: ['I adapted it for iPad and Mac in just a few prompts.'],
+        },
+        {
+          type: 'gallery',
+          width: 'wide',
+          columns: 2,
+          images: [
+            { placeholder: 'Ambienty on iPad', ratio: '474 / 357' },
+            { placeholder: 'Ambienty on Mac', ratio: '474 / 274' },
           ],
         },
       ],
