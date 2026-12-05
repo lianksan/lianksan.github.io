@@ -37,7 +37,10 @@ export const ambienty: CaseStory = {
   summary:
     'A side project: an iOS app for mixing ambient sounds to focus or fall asleep. I designed it in Figma, built it together with Claude, sourced and looped the sounds, and shipped it to the App Store.',
   cover,
-  links: [{ label: 'App Store', href: 'https://apps.apple.com/lt/app/mononoise/id6748365867' }],
+  links: [
+    { label: 'App Store', href: 'https://apps.apple.com/lt/app/mononoise/id6748365867' },
+    { label: 'GitHub', href: 'https://github.com/lianksan/Ambienty' },
+  ],
   chapters: [
     {
       id: 'idea',
