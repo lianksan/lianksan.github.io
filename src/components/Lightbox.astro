@@ -16,6 +16,8 @@
 </dialog>
 
 <script>
+  import { lockScrollbar, releaseScrollbar } from '../utils/scroll-lock';
+
   const preloaded = new Map<string, HTMLImageElement>();
   let returnVideo: (() => void) | undefined;
 
@@ -88,12 +90,14 @@
     const url = trigger.dataset.lightbox!;
     if (url === 'video') openVideo(content, trigger);
     else openImage(content, trigger, url);
+    lockScrollbar();
     dialog.showModal();
   });
 
   document.addEventListener('close', (event) => {
     const dialog = event.target as HTMLElement;
     if (!dialog.matches?.('dialog.lightbox')) return;
+    releaseScrollbar();
     returnVideo?.();
     returnVideo = undefined;
     dialog.querySelector('.lightbox__content')!.replaceChildren();
