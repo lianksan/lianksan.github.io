@@ -1,4 +1,5 @@
 import type { ImageMetadata } from 'astro';
+import battlePassCover from '../assets/cases/battle-pass/hero.png';
 import { stories, storyHref } from './stories';
 
 /*
@@ -24,5 +25,11 @@ export const cases: Case[] = [
     cover: story.cover,
     href: storyHref(story),
   })),
+  {
+    id: 'battle-pass',
+    title: 'Battle Pass',
+    description: 'Seasonal event in World of Tanks',
+    cover: battlePassCover,
+  },
   { title: 'New case', description: 'Coming soon' },
 ];

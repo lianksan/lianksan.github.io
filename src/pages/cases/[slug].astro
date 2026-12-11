@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Lightbox from '../../components/Lightbox.astro';
+import TunePanel from '../../components/cases/TunePanel.astro';
 import CaseMenu from '../../components/cases/CaseMenu.astro';
 import CaseStory from '../../components/cases/CaseStory.astro';
 import { stories } from '../../data/stories';
@@ -22,6 +23,7 @@ const { story } = Astro.props as { story: Story };
     </main>
   </div>
   <Lightbox />
+  <TunePanel />
 </Base>
 
 <style>
@@ -32,7 +34,7 @@ const { story } = Astro.props as { story: Story };
   }
 
   .case-page__content {
-    padding: 40px 40px 120px;
+    padding: var(--case-pad-top, 40px) var(--case-pad-x, 40px) 120px;
   }
 
   @media (max-width: 1279px) {

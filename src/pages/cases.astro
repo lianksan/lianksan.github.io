@@ -1,12 +1,14 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import CaseOverlay from '../components/cases/CaseOverlay.astro';
+import BattlePassCase from '../components/cases/BattlePassCase.astro';
 import { cases } from '../data/cases';
 ---
 
 <Base
   title="Case studies — Paulik"
-  description="In-depth product design case studies by Paulik Liankevich: Ambienty, an ambient sounds iOS app."
+  description="In-depth product design case studies by Paulik Liankevich: Ambienty iOS app and Battle Pass in World of Tanks."
   current="cases"
 >
   <div class="content">
@@ -46,6 +48,9 @@ import { cases } from '../data/cases';
     </ul>
   </div>
 
+  <CaseOverlay id="battle-pass" title="Battle Pass in World of Tanks">
+    <BattlePassCase />
+  </CaseOverlay>
 </Base>
 
 <style>

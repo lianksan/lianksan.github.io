@@ -26,6 +26,19 @@ const { title, description, current, bare = false } = Astro.props;
     <!-- Шрифты грузим сразу, иначе текст при загрузке успевает мигнуть системным шрифтом -->
     <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={dmMonoUrl} as="font" type="font/woff2" crossorigin />
+    <!-- Значения из панели подбора размеров (страница кейса) применяются на всех страницах -->
+    <script is:inline>
+      (function () {
+        function apply() {
+          try {
+            var v = JSON.parse(localStorage.getItem('tune-values') || '{}');
+            for (var k in v) document.documentElement.style.setProperty(k, v[k] + 'px');
+          } catch (e) {}
+        }
+        apply();
+        document.addEventListener('astro:after-swap', apply);
+      })();
+    </script>
     <!-- Переходы между страницами без перезагрузки и без анимации -->
     <ClientRouter fallback="swap" />
     <!-- Фавикон — фото из сайдбара со скруглением, как у аватара -->

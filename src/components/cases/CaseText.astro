@@ -37,7 +37,7 @@ const { paragraphs } = Astro.props;
 
   /* Абзацы через 16 px, как в макете; список — вплотную к вводной фразе */
   .case-text > * + * {
-    margin-top: 16px;
+    margin-top: var(--case-paragraph-gap, 16px);
   }
 
   .case-text > p + ul {

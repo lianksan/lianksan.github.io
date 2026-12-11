@@ -54,14 +54,14 @@ const full = (await getImage({ src, format: 'webp', quality: 90 })).src;
   }
 
   .case-image--screen {
-    border-radius: 20px;
+    border-radius: var(--case-radius, 20px);
     background: var(--color-placeholder);
   }
 
   /* Схема на прозрачном фоне — на белой карточке с рамкой */
   .case-image--card {
     border: 1px solid var(--color-line);
-    border-radius: 20px;
+    border-radius: var(--case-radius, 20px);
     background: #fff;
   }
 

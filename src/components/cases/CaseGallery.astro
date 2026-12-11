@@ -36,7 +36,7 @@ const sizesFor = (span: number) => {
     display: grid;
     grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
     align-items: start;
-    gap: 12px;
+    gap: var(--case-gallery-gap, 12px);
     width: 100%;
   }
 
@@ -45,7 +45,7 @@ const sizesFor = (span: number) => {
   }
 
   .case-gallery--wide {
-    max-width: 960px;
+    max-width: var(--column-wide);
   }
 
   /* Заглушка будущего материала, как в макете */

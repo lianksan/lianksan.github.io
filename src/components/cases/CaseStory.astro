@@ -67,13 +67,13 @@ const { story } = Astro.props;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 88px;
+    gap: var(--case-gap-story, 88px);
   }
 
   .story__intro {
     display: flex;
     flex-direction: column;
-    gap: 28px;
+    gap: var(--case-gap-intro, 28px);
     width: 100%;
     max-width: var(--column-width);
   }
@@ -100,15 +100,15 @@ const { story } = Astro.props;
     flex-direction: column;
     align-items: center;
     width: 100%;
-    max-width: 960px;
+    max-width: var(--column-wide);
   }
 
   .story__chapter {
-    gap: 48px;
+    gap: var(--case-gap-chapter, 48px);
   }
 
   .story__step {
-    gap: 28px;
+    gap: var(--case-gap-step, 28px);
   }
 
   .story__h1,

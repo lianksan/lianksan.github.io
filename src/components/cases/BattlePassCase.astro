@@ -1,0 +1,733 @@
+---
+import hero from '../../assets/cases/battle-pass/hero.png';
+import noteTimeline from '../../assets/cases/battle-pass/note-timeline.png';
+import entryBg from '../../assets/cases/battle-pass/entry-bg.png';
+import widgetShield from '../../assets/cases/battle-pass/widget-shield.gif';
+import widgetAssets from '../../assets/cases/battle-pass/widget-assets.png';
+import collabShields from '../../assets/cases/battle-pass/collab-shields.png';
+import shieldsRow from '../../assets/cases/battle-pass/shields-row.gif';
+import chapterSelection from '../../assets/cases/battle-pass/chapter-selection.gif';
+import chapters1 from '../../assets/cases/battle-pass/chapters-1.png';
+import chapters2 from '../../assets/cases/battle-pass/chapters-2.png';
+import chapters3 from '../../assets/cases/battle-pass/chapters-3.png';
+import chapters4 from '../../assets/cases/battle-pass/chapters-4.png';
+import progressionBg from '../../assets/cases/battle-pass/progression-bg.png';
+import progression from '../../assets/cases/battle-pass/progression.mp4';
+import progressionStages from '../../assets/cases/battle-pass/progression-stages.png';
+import chaptersVariety from '../../assets/cases/battle-pass/chapters-variety.png';
+import notePurchase from '../../assets/cases/battle-pass/note-purchase.png';
+import purchasePanel from '../../assets/cases/battle-pass/purchase-panel.png';
+import purchaseCollab from '../../assets/cases/battle-pass/purchase-collab.png';
+import stickerReward from '../../assets/cases/battle-pass/sticker-reward.png';
+import rewardsReceived from '../../assets/cases/battle-pass/rewards-received.gif';
+import rewards1 from '../../assets/cases/battle-pass/rewards-1.png';
+import rewards2 from '../../assets/cases/battle-pass/rewards-2.png';
+import choiceReward from '../../assets/cases/battle-pass/choice-reward.png';
+import choiceStates from '../../assets/cases/battle-pass/choice-states.png';
+import stickerCrew from '../../assets/cases/battle-pass/sticker-crew.png';
+import crew1 from '../../assets/cases/battle-pass/crew-1.mp4';
+import crew2 from '../../assets/cases/battle-pass/crew-2.mp4';
+import otherStuff from '../../assets/cases/battle-pass/other-stuff.png';
+import illBeBack from '../../assets/cases/battle-pass/ill-be-back.png';
+
+/*
+ * Кейс собран по макету Behance (кадр Case, 1400 px в ширину).
+ * Все размеры внутри кейса — в пикселях макета через --u (1/1400 ширины кейса),
+ * поэтому слайды-картинки и слайды-код масштабируются одинаково.
+ * Ассеты отдаём как есть, без пережатия: PNG и GIF — оригиналы, видео — исходные mp4.
+ */
+
+const videos = {
+  progression: { src: progression, ratio: '1920 / 1080' },
+  crew1: { src: crew1, ratio: '1200 / 674' },
+  crew2: { src: crew2, ratio: '1200 / 674' },
+};
+
+/*
+ * Таймлайн запусков Battle Pass. x — левый край плашки, stem — ножка (дата запуска),
+ * row — ярус от шкалы (1 — нижний). tag — коллаборация над плашкой, tagAlign — к какому краю прижат.
+ * Координаты сняты с макета в пикселях.
+ */
+type Launch = { label: string; x: number; stem: number; row: 1 | 2 | 3 | 4; tag?: string; tagAlign?: 'start' | 'end' | 'center' };
+const launches: Launch[] = [
+  { label: 'Season 1', x: 100, stem: 103, row: 1 },
+  { label: 'Season 2', x: 167, stem: 170, row: 2 },
+  { label: 'Season 3', x: 228, stem: 231, row: 3 },
+  { label: 'Season 4', x: 266, stem: 346, row: 1 },
+  { label: 'S5', x: 387, stem: 410, row: 2 },
+  { label: 'S6', x: 445, stem: 468, row: 2 },
+  { label: 'Season8', x: 533, stem: 647, row: 2, tag: 'Warhammer', tagAlign: 'end' },
+  { label: 'S7', x: 562, stem: 584, row: 1 },
+  { label: 'S9', x: 686, stem: 708, row: 2 },
+  { label: 'Special', x: 717, stem: 767, row: 3, tag: 'Terminator 2', tagAlign: 'center' },
+  { label: 'S10', x: 781, stem: 825, row: 1 },
+  { label: 'S11', x: 849, stem: 863, row: 1 },
+  { label: 'Marathon', x: 834, stem: 916, row: 2 },
+  { label: 'Marathon', x: 860, stem: 984, row: 3, tag: 'Dune II', tagAlign: 'end' },
+  { label: 'S12', x: 947, stem: 950, row: 1 },
+  { label: 'Special', x: 1014, stem: 1027, row: 1, tag: 'Snatch', tagAlign: 'start' },
+  { label: 'Special', x: 1048, stem: 1051, row: 3, tag: 'Dune II', tagAlign: 'start' },
+  { label: 'Season 13', x: 1067, stem: 1070, row: 4, tag: 'TMNT: Mutant Mayhem', tagAlign: 'start' },
+  { label: 'S14', x: 1127, stem: 1130, row: 1 },
+  { label: 'Marathon', x: 1149, stem: 1152, row: 2 },
+  { label: 'S15', x: 1198, stem: 1201, row: 1 },
+  { label: 'Marathon', x: 1172, stem: 1236, row: 3, tag: 'Vikings', tagAlign: 'center' },
+];
+// Верх плашки каждого яруса; над четвёртым — тег, поэтому он выше обычного шага
+const rowTop = { 1: 222, 2: 169, 3: 116, 4: 40 };
+// Верхние ярусы рисуем первыми: их ножки уходят под плашки нижних
+const launchesByRow = [...launches].sort((a, b) => b.row - a.row);
+const years = [2020, 2021, 2022, 2023, 2024, 2025];
+---
+
+<article class="case" aria-label="Battle Pass in World of Tanks">
+    <!-- 1. Обложка -->
+    <img
+      class="slide"
+      src={hero.src} width={hero.width} height={hero.height}
+      alt="World of Tanks Battle Pass: tank crew around a map, speech bubble asks “What the #$%& is your Bottle Pus??”" loading="lazy" decoding="async" />
+
+    <!-- 2. Вступление и таймлайн запусков -->
+    <section class="slide intro">
+      <h1 class="case-h1">
+        A short story about the <span class="circled"
+          >Battle Pass<svg viewBox="0 0 350 76" fill="none" aria-hidden="true"
+            ><path
+              d="M262 6C190 -2 60 4 18 22C-12 36 6 62 90 70C170 77 300 72 338 50C362 36 330 14 236 6"
+              stroke="currentColor"
+              stroke-width="1.4"
+              stroke-linecap="round"></path></svg
+          ></span
+        ><br />in the PC game World of Tanks
+      </h1>
+
+      <div class="intro__columns case-body">
+        <div>
+          <p><strong>World of Tanks</strong> is an armoured warfare-themed multiplayer online game released in 2010.</p>
+          <p>
+            It’s featuring 20th century era combat vehicles and built upon a freemium business model where the game is
+            free-to-play, but participants also have the option of paying a fee for use of "premium" features.
+          </p>
+        </div>
+        <div>
+          <p>
+            <strong>Battle Pass</strong> in our game is a seasonal event during which you can earn Points just by playing
+            and progress through Stages that consist of the basic (free) and improved (paid) halves.
+          </p>
+          <p>As you complete these Battle Pass Stages, you will get vehicles, customization, boosters and other in-game content.</p>
+        </div>
+      </div>
+
+      <!-- На узком экране таймлайн прокручивается вбок, а не сжимается до нечитаемого -->
+      <div class="timeline-scroll">
+        <figure class="timeline" aria-label="All Battle Pass launches timeline, 2020–2024">
+          <img class="note timeline__note" src={noteTimeline.src} width={noteTimeline.width} height={noteTimeline.height} alt="" loading="lazy" decoding="async" />
+          {
+            launchesByRow.map((l) => (
+              <div class="launch" style={`--x: ${l.x}; --stem: ${l.stem}; --top: ${rowTop[l.row]}`}>
+                <span class="launch__stem" />
+                <span class="launch__box">
+                  {l.tag && <span class:list={['launch__tag', `launch__tag--${l.tagAlign}`]}>{l.tag}</span>}
+                  {l.label}
+                </span>
+              </div>
+            ))
+          }
+          <div class="timeline__bar"></div>
+          <ol class="timeline__years">
+            {years.map((y) => <li>{y}</li>)}
+          </ol>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 3. Точка входа -->
+    <section class="slide text-slide entry">
+      <img class="text-slide__bg" src={entryBg.src} width={entryBg.width} height={entryBg.height} alt="" loading="lazy" decoding="async" />
+      <h2 class="case-h1">Entry point<br /><span class="muted">aka BP widget</span></h2>
+      <p class="case-body text-slide__body">
+        When the event starts, a widget appears on the main screen of the game. It leads to the Battle Pass interface
+        and assembled from different assets, which are customizable as needed.
+      </p>
+    </section>
+
+    <div class="inset">
+      <img class="clip clip--rounded" src={widgetShield.src} width={widgetShield.width} height={widgetShield.height} alt="Battle Pass widget shield animating through stage numbers" loading="lazy" decoding="async" />
+    </div>
+
+    <img class="slide" src={widgetAssets.src} width={widgetAssets.width} height={widgetAssets.height} alt="Widget assets: chapter icons, flags, bases and widget states in standard and mini sizes" loading="lazy" decoding="async" />
+    <img class="slide" src={collabShields.src} width={collabShields.width} height={collabShields.height} alt="Collaboration shields: Teenage Mutant Ninja Turtles, Vikings, Snatch, Dune: Part II and Terminator" loading="lazy" decoding="async" />
+    <img class="slide clip" src={shieldsRow.src} width={shieldsRow.width} height={shieldsRow.height} alt="Row of chapter shields scrolling by" loading="lazy" decoding="async" />
+
+    <!-- 6. Выбор главы -->
+    <section class="slide text-slide text-slide--heading">
+      <h2 class="case-h1">Chapter selection</h2>
+    </section>
+
+    <div class="inset">
+      <img class="clip" src={chapterSelection.src} width={chapterSelection.width} height={chapterSelection.height} alt="Select chapter screen: three chapters with crew members, tanks and chapter shields" loading="lazy" decoding="async" />
+    </div>
+
+    <div class="inset grid grid--chapters">
+      <img src={chapters1.src} width={chapters1.width} height={chapters1.height} alt="Select chapter screen of a collaborative season with Teenage Mutant Ninja Turtles" loading="lazy" decoding="async" />
+      <img src={chapters2.src} width={chapters2.width} height={chapters2.height} alt="Select chapter screen variant" loading="lazy" decoding="async" />
+      <img src={chapters3.src} width={chapters3.width} height={chapters3.height} alt="Select chapter screen variant" loading="lazy" decoding="async" />
+      <img src={chapters4.src} width={chapters4.width} height={chapters4.height} alt="Select chapter screen variant" loading="lazy" decoding="async" />
+    </div>
+
+    <!-- 7. Прогрессия -->
+    <section class="slide text-slide progression">
+      <img class="text-slide__bg" src={progressionBg.src} width={progressionBg.width} height={progressionBg.height} alt="" loading="lazy" decoding="async" />
+      <h2 class="case-h1">Progression</h2>
+      <p class="case-body text-slide__body">
+        The main screen of the chapter displays a progression with rewards, with the most valuable property at the end.
+      </p>
+    </section>
+
+    <div class="inset">
+      <video
+        class="clip"
+        src={videos.progression.src}
+        style={`aspect-ratio: ${videos.progression.ratio}`}
+        muted
+        loop
+        playsinline
+        preload="none"
+        data-case-video
+        aria-label="Chapter progression screen in action"></video>
+    </div>
+
+    <img class="slide" src={progressionStages.src} width={progressionStages.width} height={progressionStages.height} alt="Progression stages: done, current and next, with claimable and rare stages annotated" loading="lazy" decoding="async" />
+    <img class="slide" src={chaptersVariety.src} width={chaptersVariety.width} height={chaptersVariety.height} alt="Progression screens of different chapters: Terminator, Snatch the Diamond, Tankfest, Dune and Dark Horizon" loading="lazy" decoding="async" />
+
+    <!-- 10. Подтверждение покупки -->
+    <section class="slide purchase">
+      <img class="note purchase__note" src={notePurchase.src} width={notePurchase.width} height={notePurchase.height} alt="" loading="lazy" decoding="async" />
+      <h2 class="case-h1">Purchase confirmation</h2>
+      <p class="case-body purchase__body">
+        To unlock the bottom line of rewards in progression you need to buy the Improved Pass.<br />
+        On the purchase confirmation screen we show the juicy art with the chapter shield and awards.
+      </p>
+      <img class="purchase__panel" src={purchasePanel.src} width={purchasePanel.width} height={purchasePanel.height} alt="Purchase an Improved Pass screen for the chapter “Colette Bugeaud”" loading="lazy" decoding="async" />
+    </section>
+
+    <img class="slide" src={purchaseCollab.src} width={purchaseCollab.width} height={purchaseCollab.height} alt="Default and collaborative purchase screens with Shredder, the Turtles and Krang, and the list of all rewards" loading="lazy" decoding="async" />
+
+    <!-- 12. Экраны наград -->
+    <section class="slide text-slide rewards">
+      <img class="sticker sticker--reward" src={stickerReward.src} width={stickerReward.width} height={stickerReward.height} alt="" loading="lazy" decoding="async" />
+      <h2 class="case-h1">Reward screens</h2>
+      <p class="case-body text-slide__body">
+        When earning a valuable reward, purchasing an Enhanced BP or its stages,<br />
+        the player receives a reward screen with a prioritized list of rewards.
+      </p>
+    </section>
+
+    <div class="inset">
+      <img class="clip" src={rewardsReceived.src} width={rewardsReceived.width} height={rewardsReceived.height} alt="Rewards received screen for the Snatch the Diamond chapter" loading="lazy" decoding="async" />
+    </div>
+
+    <div class="inset grid grid--rewards">
+      <img src={rewards1.src} width={rewards1.width} height={rewards1.height} alt="Reward screen variant" loading="lazy" decoding="async" />
+      <img src={rewards2.src} width={rewards2.width} height={rewards2.height} alt="Reward screen variant" loading="lazy" decoding="async" />
+    </div>
+
+    <img class="slide" src={choiceReward.src} width={choiceReward.width} height={choiceReward.height} alt="Choice award: the Select your reward screen opened from the flag on the top right" loading="lazy" decoding="async" />
+    <img class="slide" src={choiceStates.src} width={choiceStates.width} height={choiceStates.height} alt="Reward card states: basic, chosen and limited, default and hover" loading="lazy" decoding="async" />
+
+    <!-- 15. Экран экипажа -->
+    <section class="slide text-slide crew">
+      <img class="sticker sticker--crew" src={stickerCrew.src} width={stickerCrew.width} height={stickerCrew.height} alt="" loading="lazy" decoding="async" />
+      <h2 class="case-h1">Unique crew screen</h2>
+      <p class="case-body text-slide__body">
+        For collaborative launches where crew members have their own unique voiceovers,<br />
+        we make a separate screen so the player can listen in, look at all the characters and figure out how to get them.
+      </p>
+    </section>
+
+    <div class="inset crew__videos">
+      <video
+        class="clip"
+        src={videos.crew1.src}
+        style={`aspect-ratio: ${videos.crew1.ratio}`}
+        muted
+        loop
+        playsinline
+        preload="none"
+        data-case-video
+        aria-label="Unique crew screen, first example"></video>
+      <video
+        class="clip"
+        src={videos.crew2.src}
+        style={`aspect-ratio: ${videos.crew2.ratio}`}
+        muted
+        loop
+        playsinline
+        preload="none"
+        data-case-video
+        aria-label="Unique crew screen, second example"></video>
+    </div>
+
+    <img class="slide" src={otherStuff.src} width={otherStuff.width} height={otherStuff.height} alt="And a bunch of other stuff: stickers, extra screens and a simplified architecture crossed with a flow" loading="lazy" decoding="async" />
+    <img class="slide" src={illBeBack.src} width={illBeBack.width} height={illBeBack.height} alt="I’ll be back" loading="lazy" decoding="async" />
+</article>
+
+<script>
+  // Видео грузятся и играют, только когда видны на экране
+  let observer: IntersectionObserver | undefined;
+  const visible = new Set<HTMLVideoElement>();
+
+  function setup() {
+    observer?.disconnect();
+    visible.clear();
+    observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          const video = target as HTMLVideoElement;
+          if (isIntersecting) {
+            visible.add(video);
+            video.play().catch(() => {});
+          } else {
+            visible.delete(video);
+            video.pause();
+          }
+        }
+      },
+      { rootMargin: '200px 0px' },
+    );
+    document.querySelectorAll('video[data-case-video]').forEach((v) => observer!.observe(v));
+  }
+
+  // astro:page-load при первом открытии может сработать раньше этого скрипта, поэтому запускаем и сразу;
+  // повторный вызов безопасен — старый observer отключается
+  setup();
+  document.addEventListener('astro:page-load', setup);
+
+  // Браузер ставит видео на паузу в скрытой вкладке — при возвращении запускаем видимые
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) visible.forEach((v) => v.play().catch(() => {}));
+  });
+</script>
+
+<style>
+  /* Цвета слайдов Behance-кейса */
+  .case {
+    --case-bg: #151515;
+    --case-text: #fefeec;
+    --case-body: #d1d0c2;
+    --case-muted: #6a6759;
+    --case-chip: #595950;
+    --case-tag: #e9e2bf;
+    --case-tag-text: #46443a;
+    --case-axis: #868678;
+    /* Один пиксель макета */
+    --u: calc(100cqw / 1400);
+
+    container-type: inline-size;
+    overflow: hidden;
+    border-radius: var(--radius-tile);
+    background: var(--case-bg);
+    color: var(--case-text);
+  }
+
+  .slide,
+  .case :global(img.slide) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Медиа с полями 100 px по бокам, как во фреймах макета */
+  .inset {
+    padding: 0 calc(var(--u) * 100);
+  }
+
+  .inset :global(img),
+  .clip {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .clip {
+    object-fit: cover;
+    background: var(--case-bg);
+  }
+
+  /* У анимации виджета прозрачные скруглённые углы — в видео их нет, обрезаем сами */
+  .clip--rounded {
+    border-radius: calc(var(--u) * 51);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .grid--chapters {
+    gap: calc(var(--u) * 8);
+    padding-top: calc(var(--u) * 8);
+  }
+
+  .grid--rewards {
+    gap: calc(var(--u) * 20);
+    padding-top: calc(var(--u) * 20);
+  }
+
+  .crew__videos {
+    display: grid;
+    gap: calc(var(--u) * 28);
+  }
+
+  /* Текст слайдов: размеры макета, но не мельче читаемого */
+  .case-h1 {
+    font-size: max(calc(var(--u) * 63), 30px);
+    font-weight: 700;
+    line-height: 1.14;
+    letter-spacing: -0.02em;
+  }
+
+  .case-body {
+    color: var(--case-body);
+    font-size: max(calc(var(--u) * 20), 15px);
+    line-height: 1.3;
+  }
+
+  .case-body strong {
+    color: var(--case-text);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--case-axis);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  .muted {
+    color: var(--case-muted);
+  }
+
+  /* Рукописные подписи: фон картинки совпадает с фоном слайда */
+  .note {
+    position: absolute;
+    height: auto;
+    pointer-events: none;
+  }
+
+  /* 2. Вступление */
+  .intro {
+    position: relative;
+    padding: calc(var(--u) * 115) calc(var(--u) * 100) 0;
+  }
+
+  .circled {
+    position: relative;
+    white-space: nowrap;
+  }
+
+  .circled svg {
+    position: absolute;
+    top: -12%;
+    left: -4%;
+    width: 108%;
+    height: 124%;
+    color: var(--case-axis);
+    overflow: visible;
+  }
+
+  .intro__columns {
+    display: grid;
+    grid-template-columns: calc(var(--u) * 500) calc(var(--u) * 590);
+    gap: calc(var(--u) * 110);
+    margin-top: calc(var(--u) * 58);
+  }
+
+  .intro__columns p + p {
+    margin-top: calc(var(--u) * 12);
+  }
+
+  /* Таймлайн во всю ширину слайда, координаты — от левого края кейса */
+  .timeline-scroll {
+    margin: calc(var(--u) * 40) calc(var(--u) * -100) 0;
+  }
+
+  .timeline {
+    position: relative;
+    height: calc(var(--u) * 405);
+    margin: 0;
+    font-size: calc(var(--u) * 24.5);
+  }
+
+  .timeline__note {
+    top: calc(var(--u) * 15);
+    left: calc(var(--u) * 350);
+    width: calc(var(--u) * 330);
+  }
+
+  .launch__box {
+    position: absolute;
+    top: calc(var(--u) * var(--top));
+    left: calc(var(--u) * var(--x));
+    height: calc(var(--u) * 33);
+    padding: 0 calc(var(--u) * 8);
+    border-radius: calc(var(--u) * 3);
+    background: var(--case-chip);
+    color: var(--case-text);
+    font-weight: 600;
+    line-height: calc(var(--u) * 33);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+
+  /* Ножка от плашки до шкалы */
+  .launch__stem {
+    position: absolute;
+    top: calc(var(--u) * (var(--top) + 30));
+    bottom: calc(var(--u) * (405 - 279));
+    left: calc(var(--u) * var(--stem));
+    width: calc(var(--u) * 3);
+    background: var(--case-chip);
+  }
+
+  .launch__tag {
+    position: absolute;
+    bottom: 100%;
+    height: calc(var(--u) * 23);
+    padding: 0 calc(var(--u) * 6);
+    border-radius: calc(var(--u) * 3) calc(var(--u) * 3) 0 0;
+    background: var(--case-tag);
+    color: var(--case-tag-text);
+    font-size: calc(var(--u) * 16.5);
+    font-weight: 400;
+    line-height: calc(var(--u) * 23);
+    letter-spacing: 0;
+  }
+
+  .launch__tag--start {
+    left: 0;
+  }
+
+  .launch__tag--end {
+    right: 0;
+  }
+
+  .launch__tag--center {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  /* Пройденный путь: от тёмного к жёлтому, с вертикальной штриховкой; дальше — пустая шкала */
+  .timeline__bar {
+    position: absolute;
+    top: calc(var(--u) * 285);
+    left: 0;
+    width: 100%;
+    height: calc(var(--u) * 17);
+    background:
+      repeating-linear-gradient(90deg, rgb(0 0 0 / 0.14) 0 1px, transparent 1px calc(var(--u) * 3)),
+      linear-gradient(
+        90deg,
+        transparent 0,
+        #5a2a0c calc(var(--u) * 60),
+        #ff7900 calc(var(--u) * 200),
+        #ffcf70 calc(var(--u) * 600),
+        #fff35a calc(var(--u) * 1205),
+        transparent calc(var(--u) * 1211)
+      ),
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.06) 0 1px, transparent 1px calc(var(--u) * 3));
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+    mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+
+  /* Свечение на текущей дате */
+  .timeline__bar::after {
+    content: '';
+    position: absolute;
+    top: calc(var(--u) * -4);
+    left: calc(var(--u) * 1209);
+    width: calc(var(--u) * 3);
+    height: calc(var(--u) * 25);
+    background: #fff;
+    box-shadow: 0 0 calc(var(--u) * 12) calc(var(--u) * 3) #ff7900;
+  }
+
+  .timeline__years {
+    position: absolute;
+    top: calc(var(--u) * 316);
+    left: calc(var(--u) * 66);
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Год — скобка с подписью в разрыве линии */
+  .timeline__years li {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--u) * 12);
+    width: calc(var(--u) * 240);
+    padding: 0 calc(var(--u) * 6) 0 0;
+    color: var(--case-axis);
+    font-weight: 300;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .timeline__years li::before,
+  .timeline__years li::after {
+    content: '';
+    flex: 1;
+    height: calc(var(--u) * 10);
+    margin-top: calc(var(--u) * 10);
+    border-bottom: 1px solid var(--case-chip);
+  }
+
+  .timeline__years li::before {
+    border-left: 1px solid var(--case-chip);
+  }
+
+  .timeline__years li::after {
+    border-right: 1px solid var(--case-chip);
+  }
+
+  .timeline__years li:last-child {
+    opacity: 0.3;
+  }
+
+  /*
+   * Текстовые слайды: заголовок и абзац слева, картинка-фон справа.
+   * Высота и отступы — как у слайда в макете: --h, --pad (до заголовка), --gap (до абзаца)
+   */
+  .text-slide {
+    position: relative;
+    min-height: calc(var(--u) * var(--h));
+    padding: calc(var(--u) * var(--pad)) calc(var(--u) * 100) calc(var(--u) * 23);
+  }
+
+  .text-slide > :not(.text-slide__bg, .sticker) {
+    position: relative;
+  }
+
+  .text-slide__body {
+    margin-top: calc(var(--u) * var(--gap));
+  }
+
+  .text-slide__bg {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: 100%;
+    width: auto;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%);
+    mask-image: linear-gradient(90deg, transparent, #000 20%);
+  }
+
+  .entry {
+    --h: 391;
+    --pad: 92;
+    --gap: 54;
+  }
+
+  .entry .text-slide__body {
+    max-width: max(calc(var(--u) * 620), 15em);
+  }
+
+  .progression .text-slide__body {
+    max-width: max(calc(var(--u) * 560), 15em);
+  }
+
+  .text-slide--heading {
+    --h: 221;
+    --pad: 118;
+  }
+
+  .progression {
+    --h: 320;
+    --pad: 118;
+    --gap: 27;
+  }
+
+  .rewards,
+  .crew {
+    --h: 324;
+    --pad: 100;
+    --gap: 45;
+  }
+
+  .sticker {
+    position: absolute;
+    top: 0;
+    right: 0;
+    height: auto;
+  }
+
+  .sticker--reward {
+    width: calc(var(--u) * 200);
+  }
+
+  .sticker--crew {
+    width: calc(var(--u) * 200);
+  }
+
+  /* 10. Подтверждение покупки: текст кодом, скриншот — картинкой */
+  .purchase {
+    position: relative;
+    padding-top: calc(var(--u) * 83);
+  }
+
+  .purchase > h2,
+  .purchase__body {
+    position: relative;
+    padding: 0 calc(var(--u) * 100);
+  }
+
+  .purchase__body {
+    margin-top: calc(var(--u) * 30);
+  }
+
+  .purchase__note {
+    top: 0;
+    left: calc(var(--u) * 575);
+    width: calc(var(--u) * 625);
+  }
+
+  .purchase__panel {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: calc(var(--u) * 43);
+  }
+
+  /* Мобилка: кейс во всю ширину, колонки друг под другом, таймлайн прокручивается */
+  @media (max-width: 959px) {
+    .case {
+      border-radius: 0;
+    }
+
+    .intro__columns {
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 24px;
+    }
+
+    .timeline-scroll {
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+    }
+
+    /* Таймлайн шириной 900 px: --u считаем от него, а не от экрана */
+    .timeline {
+      --u: calc(900px / 1400);
+      width: 900px;
+    }
+
+    .text-slide__body br,
+    .purchase__body br {
+      display: none;
+    }
+
+    .text-slide__bg,
+    .sticker {
+      opacity: 0.35;
+    }
+  }
+</style>
