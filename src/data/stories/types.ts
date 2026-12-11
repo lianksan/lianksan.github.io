@@ -40,8 +40,25 @@ export type CasePlaceholder = {
 /** Абзац или маркированный список */
 export type CaseParagraph = string | { list: string[] };
 
+/** Зацикленное беззвучное видео (вместо GIF): играет, пока видно на экране */
+export type CaseVideo = {
+  src: string;
+  alt: string;
+  /** Пропорции кадра, например '1920 / 1080' */
+  ratio: string;
+  span?: number;
+};
+
 export type CaseBlock =
   | { type: 'text'; paragraphs: CaseParagraph[] }
+  /** Таймлайн запусков Battle Pass (CaseTimeline.astro) */
+  | { type: 'timeline' }
+  | {
+      type: 'videos';
+      videos: CaseVideo[];
+      columns?: number;
+      width?: 'text' | 'wide';
+    }
   | {
       type: 'gallery';
       images: (CaseImage | CasePlaceholder)[];
@@ -78,8 +95,8 @@ export type CaseStory = {
   description: string;
   /** Подпись под обложкой на странице Cases */
   teaser: string;
-  /** Короткое описание кейса под заголовком */
-  summary: string;
+  /** Короткое описание кейса под заголовком; несколько абзацев — массивом */
+  summary: string | string[];
   /** Превью во вступлении и обложка карточки на странице Cases (пропорции 1400 × 740) */
   cover: ImageMetadata;
   links?: { label: string; href: string }[];

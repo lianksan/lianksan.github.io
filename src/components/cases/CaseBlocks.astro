@@ -1,6 +1,8 @@
 ---
 import CaseText from './CaseText.astro';
 import CaseGallery from './CaseGallery.astro';
+import CaseTimeline from './CaseTimeline.astro';
+import CaseVideos from './CaseVideos.astro';
 import type { CaseBlock } from '../../data/stories/types';
 
 interface Props {
@@ -14,6 +16,10 @@ const { blocks } = Astro.props;
   blocks.map((block) =>
     block.type === 'text' ? (
       <CaseText paragraphs={block.paragraphs} />
+    ) : block.type === 'timeline' ? (
+      <CaseTimeline />
+    ) : block.type === 'videos' ? (
+      <CaseVideos videos={block.videos} columns={block.columns} width={block.width} />
     ) : (
       <CaseGallery images={block.images} columns={block.columns} width={block.width} style={block.style} />
     ),

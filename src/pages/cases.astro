@@ -1,8 +1,6 @@
 ---
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import CaseOverlay from '../components/cases/CaseOverlay.astro';
-import BattlePassCase from '../components/cases/BattlePassCase.astro';
 import { cases } from '../data/cases';
 ---
 
@@ -25,16 +23,6 @@ import { cases } from '../data/cases';
                 <span class="card__title h3 link">{c.title}</span>
                 <span class="card__description body">{c.description}</span>
               </a>
-            ) : c.id && c.cover ? (
-              // Ссылка с якорем: без JS или в новой вкладке тоже откроет кейс
-              <a class="card" href={`#${c.id}`} data-case-open={c.id}>
-                <span class="card__cover inner-border">
-                  {/* Оригинал обложки, без пережатия */}
-                  <img src={c.cover.src} width={c.cover.width} height={c.cover.height} alt="" decoding="async" />
-                </span>
-                <span class="card__title h3 link">{c.title}</span>
-                <span class="card__description body">{c.description}</span>
-              </a>
             ) : (
               <div class="card card--soon" aria-label={`${c.title}: ${c.description}`}>
                 <span class="card__cover" />
@@ -47,10 +35,6 @@ import { cases } from '../data/cases';
       }
     </ul>
   </div>
-
-  <CaseOverlay id="battle-pass" title="Battle Pass in World of Tanks">
-    <BattlePassCase />
-  </CaseOverlay>
 </Base>
 
 <style>

@@ -26,7 +26,7 @@ const { story } = Astro.props;
       loading="eager"
     />
     <h1 class="h2">{story.name} — {story.tagline}</h1>
-    <p class="body">{story.summary}</p>
+    {[story.summary].flat().map((paragraph) => <p class="body">{paragraph}</p>)}
     {
       story.links?.length && (
         <ul class="story__links">

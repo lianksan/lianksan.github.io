@@ -1,0 +1,97 @@
+---
+import type { CaseVideo } from '../../data/stories/types';
+
+interface Props {
+  videos: CaseVideo[];
+  columns?: number;
+  width?: 'text' | 'wide';
+}
+
+const { videos, columns = 1, width = 'wide' } = Astro.props;
+---
+
+<!-- Зацикленные беззвучные видео вместо GIF; грузятся и играют, только когда видны на экране -->
+<div class:list={['case-videos', `case-videos--${width}`]} style={`--columns: ${columns}`}>
+  {
+    videos.map((video) => (
+      <video
+        class="case-videos__item"
+        src={video.src}
+        style={`aspect-ratio: ${video.ratio}${video.span && video.span > 1 ? `; grid-column: span ${Math.min(video.span, columns)}` : ''}`}
+        muted
+        loop
+        playsinline
+        preload="none"
+        data-case-video
+        aria-label={video.alt}
+      />
+    ))
+  }
+</div>
+
+<script>
+  let observer: IntersectionObserver | undefined;
+  const visible = new Set<HTMLVideoElement>();
+
+  function setup() {
+    observer?.disconnect();
+    visible.clear();
+    observer = new IntersectionObserver(
+      (entries) => {
+        for (const { target, isIntersecting } of entries) {
+          const video = target as HTMLVideoElement;
+          if (isIntersecting) {
+            visible.add(video);
+            video.play().catch(() => {});
+          } else {
+            visible.delete(video);
+            video.pause();
+          }
+        }
+      },
+      { rootMargin: '200px 0px' },
+    );
+    document.querySelectorAll('video[data-case-video]').forEach((v) => observer!.observe(v));
+  }
+
+  setup();
+  document.addEventListener('astro:page-load', setup);
+
+  // Браузер ставит видео на паузу в скрытой вкладке — при возвращении запускаем видимые
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) visible.forEach((v) => v.play().catch(() => {}));
+  });
+</script>
+
+<style>
+  .case-videos {
+    display: grid;
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+    align-items: start;
+    gap: var(--case-gallery-gap, 12px);
+    width: 100%;
+  }
+
+  .case-videos--text {
+    max-width: var(--column-width);
+  }
+
+  .case-videos--wide {
+    max-width: var(--column-wide);
+  }
+
+  .case-videos__item {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 8px;
+    background: #151515;
+    object-fit: cover;
+  }
+
+  @media (max-width: 959px) {
+    .case-videos__item {
+      border-radius: 6px;
+    }
+  }
+</style>

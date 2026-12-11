@@ -1,11 +1,9 @@
 import type { ImageMetadata } from 'astro';
-import battlePassCover from '../assets/cases/battle-pass/hero.png';
 import { stories, storyHref } from './stories';
 
 /*
- * Карточки на странице Cases. Кейс бывает двух видов:
- * - страница /cases/<slug> из блоков (src/data/stories) — карточка ведёт на неё;
- * - слайды поверх страницы, как на Behance (CaseOverlay) — карточка открывает оверлей по id.
+ * Карточки на странице Cases. Кейс — страница /cases/<slug> из блоков (src/data/stories),
+ * карточка ведёт на неё.
  */
 type Case = {
   title: string;
@@ -14,8 +12,6 @@ type Case = {
   cover?: ImageMetadata;
   /** Страница кейса */
   href?: string;
-  /** Якорь оверлея: /cases#battle-pass открывает кейс сразу */
-  id?: string;
 };
 
 export const cases: Case[] = [
@@ -25,11 +21,5 @@ export const cases: Case[] = [
     cover: story.cover,
     href: storyHref(story),
   })),
-  {
-    id: 'battle-pass',
-    title: 'Battle Pass',
-    description: 'Seasonal event in World of Tanks',
-    cover: battlePassCover,
-  },
   { title: 'New case', description: 'Coming soon' },
 ];
