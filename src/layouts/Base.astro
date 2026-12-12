@@ -10,17 +10,13 @@ interface Props {
   title: string;
   description: string;
   current?: Page;
-  /** Без сайдбара и меню сайта: у страницы своя навигация (кейсы) */
-  bare?: boolean;
-  /** Тёмная тема страницы (кейс Battle Pass) */
-  theme?: 'light' | 'dark';
 }
 
-const { title, description, current, bare = false, theme = 'light' } = Astro.props;
+const { title, description, current } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en" data-theme={theme} transition:animate="none">
+<html lang="en" transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <!-- viewport-fit=cover: страница рисуется до краёв экрана, под прозрачными панелями Safari -->
@@ -28,19 +24,6 @@ const { title, description, current, bare = false, theme = 'light' } = Astro.pro
     <!-- Шрифты грузим сразу, иначе текст при загрузке успевает мигнуть системным шрифтом -->
     <link rel="preload" href={interUrl} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={dmMonoUrl} as="font" type="font/woff2" crossorigin />
-    <!-- Значения из панели подбора размеров (страница кейса) применяются на всех страницах -->
-    <script is:inline>
-      (function () {
-        function apply() {
-          try {
-            var v = JSON.parse(localStorage.getItem('tune-values') || '{}');
-            for (var k in v) document.documentElement.style.setProperty(k, v[k] + 'px');
-          } catch (e) {}
-        }
-        apply();
-        document.addEventListener('astro:after-swap', apply);
-      })();
-    </script>
     <!-- Переходы между страницами без перезагрузки и без анимации -->
     <ClientRouter fallback="swap" />
     <!-- Фавикон — фото из сайдбара со скруглением, как у аватара -->
@@ -62,19 +45,11 @@ const { title, description, current, bare = false, theme = 'light' } = Astro.pro
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
-    {
-      bare ? (
-        <slot />
-      ) : (
-        <>
-          <Sidebar current={current} />
-          <MobileNav current={current} />
-          <main class="main">
-            <slot />
-          </main>
-        </>
-      )
-    }
+    <Sidebar current={current} />
+    <MobileNav current={current} />
+    <main class="main">
+      <slot />
+    </main>
   </body>
 </html>
 
