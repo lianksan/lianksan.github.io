@@ -10,18 +10,19 @@ interface Props {
 const { videos, columns = 1, width = 'wide' } = Astro.props;
 ---
 
-<!-- Зацикленные беззвучные видео вместо GIF; грузятся и играют, только когда видны на экране -->
+<!-- Зацикленные беззвучные видео вместо GIF. autoplay — чтобы играли и без скрипта; скрипт ниже ставит на паузу те, что вне экрана -->
 <div class:list={['case-videos', `case-videos--${width}`]} style={`--columns: ${columns}`}>
   {
     videos.map((video) => (
       <video
-        class="case-videos__item"
+        class:list={['case-videos__item', { 'case-videos__item--frame': video.frame }]}
         src={video.src}
         style={`aspect-ratio: ${video.ratio}${video.span && video.span > 1 ? `; grid-column: span ${Math.min(video.span, columns)}` : ''}`}
         muted
+        autoplay
         loop
         playsinline
-        preload="none"
+        preload="metadata"
         data-case-video
         aria-label={video.alt}
       />
@@ -89,9 +90,18 @@ const { videos, columns = 1, width = 'wide' } = Astro.props;
     object-fit: cover;
   }
 
+  .case-videos__item--frame {
+    border: 1px solid var(--color-line);
+    border-radius: 20px;
+  }
+
   @media (max-width: 959px) {
     .case-videos__item {
       border-radius: 6px;
+    }
+
+    .case-videos__item--frame {
+      border-radius: 12px;
     }
   }
 </style>

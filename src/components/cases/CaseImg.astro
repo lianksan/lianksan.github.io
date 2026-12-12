@@ -1,0 +1,16 @@
+---
+import { Image } from 'astro:assets';
+import { RAW_IMAGES } from '../../utils/image';
+
+// Обёртка над <Image>: при RAW_IMAGES отдаёт исходный файл как есть — без ресайза и перекодирования
+const { src, ...rest } = Astro.props;
+const { widths, densities, sizes, quality, format, ...attrs } = rest;
+---
+
+{
+  RAW_IMAGES ? (
+    <img src={src.src} width={attrs.width ?? src.width} height={attrs.height ?? src.height} {...attrs} />
+  ) : (
+    <Image src={src} {...rest} />
+  )
+}

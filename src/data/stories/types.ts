@@ -17,7 +17,7 @@ import type { ImageMetadata } from 'astro';
  * - plain — у картинки своя форма (телефон, иконка): без фона и скругления;
  * - frame — картинка на прозрачном фоне в карточке цвета страницы с рамкой и скруглением 20 px (тёмная тема).
  */
-export type CaseImageStyle = 'tile' | 'card' | 'screen' | 'plain' | 'frame';
+export type CaseImageStyle = 'tile' | 'card' | 'screen' | 'plain' | 'frame' | 'outline';
 
 export type CaseImage = {
   src: ImageMetadata;
@@ -25,6 +25,8 @@ export type CaseImage = {
   /** Сколько колонок галереи занимает картинка */
   span?: number;
   style?: CaseImageStyle;
+  /** false — картинка не открывается на весь экран по клику (по умолчанию открывается) */
+  fullscreen?: boolean;
 };
 
 /**
@@ -48,33 +50,53 @@ export type CaseVideo = {
   /** Пропорции кадра, например '1920 / 1080' */
   ratio: string;
   span?: number;
+  /** Видео в карточке с рамкой и скруглением 20 px (как заглушки), а не плитка со скруглением 8 px */
+  frame?: boolean;
 };
 
 export type CaseBlock =
   | { type: 'text'; paragraphs: CaseParagraph[] }
   /** Две колонки с заголовками H2 в колонке текста (760 px) */
   | { type: 'columns'; columns: { title: string; text: string }[] }
-  /** Картинки в ряд одной высоты, ширина по пропорциям. clip — ряд обрезается по ширине блока (offset сдвигает начало) */
+  /** Картинки в ряд одной высоты, ширина по пропорциям. На весь экран не открываются */
   | {
       type: 'row';
       images: { src: ImageMetadata; alt: string }[];
       height: number;
       gap?: number;
       width?: 'text' | 'wide';
-      clip?: boolean;
-      offset?: number;
-      /** На сколько px поднять ряд к предыдущему блоку (отступ меньше обычного) */
+    }
+  /** Бегущая строка из картинок в карточке с рамкой, зациклена. На весь экран не открывается */
+  | {
+      type: 'marquee';
+      images: { src: ImageMetadata; alt: string }[];
+      /** На сколько px поднять карточку к предыдущему блоку (отступ меньше обычного) */
       pullUp?: number;
     }
   /** Картинка с подложкой-свечением позади и декором поверх; декор выходит за колонку и на узких экранах скрыт */
   | {
       type: 'stage';
       image: CaseImage;
+      /** Вторая картинка тех же размеров: по картинке бегает полоса, внутри неё видна вторая (зациклено) */
+      swapImage?: ImageMetadata;
       width?: 'text' | 'wide';
       /** Вертикальные поля вокруг картинки */
       pad?: number;
-      backdrop?: { src: ImageMetadata; x: number; y: number; width: number; height: number };
-      overlays?: { src: ImageMetadata; alt: string; x: number; y: number; width: number; height: number }[];
+      /** Подложка 1200 × 675 по центру блока; mask — SVG-маска из макета (полупрозрачное размытое пятно), если подложка не обрезана заранее */
+      backdrop?: {
+        src: ImageMetadata;
+        mask?: ImageMetadata;
+        /** Размер подложки (по умолчанию 1200 × 675), прозрачность и сдвиг центра по вертикали, px */
+        width?: number;
+        height?: number;
+        opacity?: number;
+        offsetY?: number;
+        /** Параметры маски из макета: mask-size и mask-position */
+        maskSize?: string;
+        maskPosition?: string;
+      };
+      /** Декор: x, y, width, height — неповёрнутая картинка в px от левого верхнего угла блока, rotate — градусы */
+      overlays?: { src: ImageMetadata; alt: string; x: number; y: number; width: number; height: number; rotate?: number }[];
     }
   /** Рукописные подписи со стрелками над двумя экранами (CaseNotes.astro) */
   | { type: 'notes'; left: string; right: string }

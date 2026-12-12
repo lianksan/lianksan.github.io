@@ -14,7 +14,12 @@ const { paragraphs } = Astro.props;
     paragraphs.map((p) =>
       typeof p === 'string' ? (
         <p>
-          <LinkedText text={p} />
+          {p.split('\n').map((line, i) => (
+            <>
+              {i > 0 && <br />}
+              <LinkedText text={line} />
+            </>
+          ))}
         </p>
       ) : (
         <ul>

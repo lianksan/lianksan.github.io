@@ -10,3 +10,9 @@ import type { ImageMetadata } from 'astro';
 export function imageMeta(image: ImageMetadata): ImageMetadata {
   return (image as ImageMetadata & { clone?: ImageMetadata }).clone ?? image;
 }
+
+/**
+ * Ужималка картинок кейсов (astro:assets: ресайз + lossy WebP).
+ * true — отдаём исходные файлы как есть, без обработки; false — обычный пайплайн.
+ */
+export const RAW_IMAGES = true;

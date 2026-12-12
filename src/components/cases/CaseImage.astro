@@ -1,5 +1,7 @@
 ---
-import { Image, getImage } from 'astro:assets';
+import { getImage } from 'astro:assets';
+import CaseImg from './CaseImg.astro';
+import { RAW_IMAGES } from '../../utils/image';
 import { imageMeta } from '../../utils/image';
 import type { CaseImage } from '../../data/stories/types';
 
@@ -10,26 +12,34 @@ interface Props {
 }
 
 const { image, sizes } = Astro.props;
-const { src, alt, style = 'tile' } = image;
+const { src, alt, style = 'tile', fullscreen = true } = image;
 // Размеры читаем через imageMeta, иначе оригинал PNG попадёт в сборку рядом с webp
 const meta = imageMeta(src);
 const widths = [480, 960, 1440, 1920].filter((w) => w < meta.width).concat(Math.min(meta.width, 1920));
 // Для полноэкранного просмотра (Lightbox.astro) — исходный размер в webp
-const full = (await getImage({ src, format: 'webp', quality: 90 })).src;
+const full = fullscreen ? (RAW_IMAGES ? src.src : (await getImage({ src, format: 'webp', quality: 90 })).src) : '';
 ---
 
-<!-- Картинка открывается на весь экран по клику, как плитки в Shots -->
-<button
-  type="button"
-  class:list={['case-image', `case-image--${style}`]}
-  style={`aspect-ratio: ${meta.width} / ${meta.height}`}
-  data-lightbox={full}
-  data-width={meta.width}
-  data-height={meta.height}
-  aria-label={`Open ${alt} fullscreen`}
->
-  <Image src={src} alt={alt} widths={widths} sizes={sizes} />
-</button>
+<!-- Картинка открывается на весь экран по клику, как плитки в Shots; с fullscreen: false — просто картинка -->
+{
+  fullscreen ? (
+    <button
+      type="button"
+      class:list={['case-image', `case-image--${style}`]}
+      style={`aspect-ratio: ${meta.width} / ${meta.height}`}
+      data-lightbox={full}
+      data-width={meta.width}
+      data-height={meta.height}
+      aria-label={`Open ${alt} fullscreen`}
+    >
+      <CaseImg src={src} alt={alt} widths={widths} sizes={sizes} />
+    </button>
+  ) : (
+    <div class:list={['case-image', 'case-image--static', `case-image--${style}`]} style={`aspect-ratio: ${meta.width} / ${meta.height}`}>
+      <CaseImg src={src} alt={alt} widths={widths} sizes={sizes} />
+    </div>
+  )
+}
 
 <style>
   .case-image {
@@ -40,6 +50,10 @@ const full = (await getImage({ src, format: 'webp', quality: 90 })).src;
     border: none;
     background: none;
     cursor: zoom-in;
+  }
+
+  .case-image--static {
+    cursor: default;
   }
 
   .case-image :global(img) {
@@ -58,6 +72,12 @@ const full = (await getImage({ src, format: 'webp', quality: 90 })).src;
     border: 1px solid var(--color-line);
     border-radius: var(--case-radius, 20px);
     background: var(--color-placeholder);
+  }
+
+  /* Только рамка со скруглением, без заливки */
+  .case-image--outline {
+    border: 1px solid var(--color-line);
+    border-radius: var(--case-radius, 20px);
   }
 
   .case-image--screen {
@@ -80,6 +100,7 @@ const full = (await getImage({ src, format: 'webp', quality: 90 })).src;
 
     .case-image--screen,
     .case-image--frame,
+    .case-image--outline,
     .case-image--card {
       border-radius: 12px;
     }

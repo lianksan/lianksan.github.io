@@ -1,0 +1,85 @@
+---
+import CaseImg from './CaseImg.astro';
+import type { CaseBlock } from '../../data/stories/types';
+
+type Props = Omit<Extract<CaseBlock, { type: 'marquee' }>, 'type'>;
+
+const { images, pullUp = 0 } = Astro.props;
+
+// Размеры макета: картинка 140 px, повёрнутая на 4° (её габарит 149.425 px), соседние заходят друг на друга на 16 px
+const SLOT = 149.425;
+const OVERLAP = 16;
+const loop = images.length * (SLOT - OVERLAP);
+// Скорость 40 px/с: полный круг за loop / 40 секунд
+const duration = Math.round(loop / 40);
+---
+
+<!--
+  Бегущая строка: набор картинок дважды подряд, лента едет влево ровно на длину одного набора
+  и начинается заново, поэтому шва не видно. Карточка — как у фреймов макета (#212121, рамка, скругление 20 px).
+-->
+<div class="case-marquee" style={`--loop: ${loop}px; --duration: ${duration}s; --pull: ${pullUp}px`} role="img" aria-label="Chapter shields of different Battle Pass seasons">
+  <div class="case-marquee__track" aria-hidden="true">
+    {
+      [0, 1].map(() =>
+        images.map((image) => (
+          <span class="case-marquee__slot">
+            <CaseImg src={image.src} alt="" width={140} height={140} densities={[1, 2]} loading="lazy" />
+          </span>
+        )),
+      )
+    }
+  </div>
+</div>
+
+<style>
+  .case-marquee {
+    width: 100%;
+    max-width: var(--column-wide);
+    margin-top: calc(var(--pull) * -1);
+    padding: 4px 0 8px;
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: 20px;
+    background: var(--color-placeholder);
+  }
+
+  .case-marquee__track {
+    display: flex;
+    width: max-content;
+    /* Единственное исключение из «всё мгновенно» в кейсе: бегущая строка едет, пока не включено «уменьшить движение» */
+    animation: case-marquee var(--duration) linear infinite reverse !important;
+  }
+
+  .case-marquee__slot {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 149.425px;
+    height: 149.425px;
+    margin-right: -16px;
+  }
+
+  .case-marquee__slot :global(img) {
+    width: 140px;
+    max-width: none;
+    height: 140px;
+    transform: rotate(4deg);
+  }
+
+  @keyframes case-marquee {
+    to {
+      transform: translateX(calc(var(--loop) * -1));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .case-marquee__track {
+      animation: none !important;
+    }
+
+    .case-marquee {
+      overflow-x: auto;
+    }
+  }
+</style>

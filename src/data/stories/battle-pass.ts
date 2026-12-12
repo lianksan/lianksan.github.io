@@ -36,6 +36,8 @@ import purchase2 from '../../assets/cases/battle-pass/purchase-2.webp';
 import purchase3 from '../../assets/cases/battle-pass/purchase-3.webp';
 import purchase4 from '../../assets/cases/battle-pass/purchase-4.webp';
 import purchaseUi from '../../assets/cases/battle-pass/purchase-ui.webp';
+import widgetShield from '../../assets/cases/battle-pass/widget-shield.mp4';
+import progression from '../../assets/cases/battle-pass/progression.mp4';
 import rewardsScreen from '../../assets/cases/battle-pass/rewards-screen.mp4';
 import rewardsSelect from '../../assets/cases/battle-pass/rewards-select.jpg';
 import rewardsSelectBg from '../../assets/cases/battle-pass/rewards-select-bg.webp';
@@ -47,13 +49,18 @@ import decal1 from '../../assets/cases/battle-pass/decal-1.webp';
 import decal2 from '../../assets/cases/battle-pass/decal-2.webp';
 import decal3 from '../../assets/cases/battle-pass/decal-3.webp';
 import decal4 from '../../assets/cases/battle-pass/decal-4.webp';
+import posterImg from '../../assets/cases/battle-pass/poster.webp';
+import decalGasMask from '../../assets/cases/battle-pass/decal-gasmask.webp';
+import purchaseUiOutlined from '../../assets/cases/battle-pass/purchase-ui-outlined.webp';
+import maskPurchase from '../../assets/cases/battle-pass/mask-purchase.svg';
+import purchaseBg from '../../assets/cases/battle-pass/purchase-bg.webp';
+import maskRewards from '../../assets/cases/battle-pass/mask-rewards.svg';
 import flow from '../../assets/cases/battle-pass/flow.webp';
 import other from '../../assets/cases/battle-pass/other.webp';
 
 /*
  * Кейс по тёмному макету «Battle Pass» (Figma, liankevich.com — Portfolio).
- * Заглушки (placeholder) стоят на месте материалов, которых ещё нет: видео виджета и прогрессии,
- * экраны наград. Когда файл появится — заменить заглушку на картинку или видео.
+ * Заглушки (placeholder) стоят на месте материалов, которых ещё нет: экраны наград (два экрана под видео). Когда файл появится — заменить заглушку на картинку или видео.
  */
 export const battlePass: CaseStory = {
   slug: 'battle-pass',
@@ -88,14 +95,12 @@ export const battlePass: CaseStory = {
                 },
               ],
             },
-          ],
-        },
-        {
-          blocks: [
             {
               type: 'gallery',
               width: 'wide',
-              images: [{ src: timeline, alt: 'Timeline of all Battle Pass launches from 2020 to 2025, with collaborations' }],
+              images: [
+                { src: timeline, alt: 'Timeline of all Battle Pass launches from 2020 to 2025, with collaborations', style: 'plain', fullscreen: false },
+              ],
             },
           ],
         },
@@ -110,31 +115,20 @@ export const battlePass: CaseStory = {
             {
               type: 'text',
               paragraphs: [
-                'When the event starts, a widget appears on the main screen of the game. It leads to the Battle Pass interface and assembled from different assets, which are customizable as needed.',
-              ],
-            },
-            { type: 'gallery', width: 'wide', images: [{ placeholder: 'Widget video', ratio: '960 / 432' }] },
-            {
-              type: 'gallery',
-              width: 'wide',
-              images: [
-                { src: widgetStates, alt: 'Widget assets: chapter icons, flags, bases and widget states in standard, mini and micro sizes' },
+                'When the event starts, a widget appears on the main screen\nof the game. It leads to the Battle Pass interface and assembled from different assets, which are customizable as needed.',
               ],
             },
             {
               type: 'gallery',
               width: 'wide',
               images: [
-                { src: collabShields, alt: 'Collaboration shields: Teenage Mutant Ninja Turtles, Vikings, Snatch, Dune: Part II and Terminator' },
+                { src: widgetShield, alt: 'Battle Pass widget shield animating through stage numbers', ratio: '1200 / 540', frame: true },
+                { src: widgetStates, alt: 'Widget assets: chapter icons, flags, bases and widget states in standard, mini and micro sizes', style: 'plain' },
+                { src: collabShields, alt: 'Collaboration shields: Teenage Mutant Ninja Turtles, Vikings, Snatch, Dune: Part II and Terminator', style: 'outline' },
               ],
             },
             {
-              type: 'row',
-              width: 'wide',
-              clip: true,
-              height: 149.4,
-              gap: -16,
-              offset: -585.6,
+              type: 'marquee',
               pullUp: 16,
               images: [
                 widget01, widget02, widget03, widget04, widget05, widget06, widget07, widget08,
@@ -183,12 +177,6 @@ export const battlePass: CaseStory = {
               type: 'text',
               paragraphs: ['The main screen of the chapter displays a progression with rewards, with the most valuable property at the end.'],
             },
-            { type: 'gallery', width: 'wide', images: [{ placeholder: 'Progression video', ratio: '960 / 540' }] },
-            {
-              type: 'gallery',
-              width: 'wide',
-              images: [{ src: stages, alt: 'Progression stages: done, current and next, with claimable and rare stages annotated' }],
-            },
           ],
         },
         {
@@ -198,6 +186,8 @@ export const battlePass: CaseStory = {
               width: 'wide',
               columns: 6,
               images: [
+                { src: progression, alt: 'Chapter progression screen in action', ratio: '1920 / 1080', span: 6 },
+                { src: stages, alt: 'Progression stages: done, current and next, with claimable and rare stages annotated', style: 'frame', span: 6 },
                 { src: progression1, alt: 'Progression screen of a chapter', span: 2 },
                 { src: progression2, alt: 'Progression screen of a chapter', span: 2 },
                 { src: progression3, alt: 'Progression screen of a chapter', span: 2 },
@@ -218,7 +208,7 @@ export const battlePass: CaseStory = {
             {
               type: 'text',
               paragraphs: [
-                'To unlock the bottom line of rewards in progression you need to buy the Improved Pass. On the purchase confirmation screen we show the juicy art with the chapter shield and awards.',
+                'To unlock the bottom line of rewards in progression you need to buy the Improved Pass.\nOn the purchase confirmation screen we show the juicy art with the chapter shield and awards.',
               ],
             },
             {
@@ -240,8 +230,19 @@ export const battlePass: CaseStory = {
             {
               type: 'stage',
               pad: 28,
-              image: { src: purchaseUi, alt: 'The list of rewards: will be received and will be unlocked' },
-              // Подложка (img_purchase_bg) и плакат (img_poster) из макета: добавить, когда будут файлы
+              image: { src: purchaseUi, alt: 'The list of rewards: will be received and will be unlocked', style: 'plain', fullscreen: false },
+              backdrop: {
+                src: purchaseBg,
+                mask: maskPurchase,
+                width: 960,
+                height: 540,
+                opacity: 0.3,
+                offsetY: -27.91,
+                maskSize: '1160px 766px',
+                maskPosition: '-100px -113px',
+              },
+              swapImage: purchaseUiOutlined,
+              overlays: [{ src: posterImg, alt: 'Poster: Your protection comes first', x: 739.1, y: 144.7, width: 360, height: 270, rotate: 15.93 }],
             },
             { type: 'divider' },
           ],
@@ -257,7 +258,7 @@ export const battlePass: CaseStory = {
             {
               type: 'text',
               paragraphs: [
-                'When earning a valuable reward, purchasing an Enhanced BP or its stages, the player receives a reward screen with a prioritized list of rewards.',
+                'When earning a valuable reward, purchasing an Enhanced BP or its stages,\nthe player receives a reward screen with a prioritized list of rewards.',
               ],
             },
             {
@@ -282,21 +283,21 @@ export const battlePass: CaseStory = {
             {
               type: 'text',
               paragraphs: [
-                'Another way to get the reward screen is to claim your "choice award". The selecting interface opens from the flag on the top right and allows player to select a certain number of rewards received.',
+                'Another way to get the reward screen is to claim your "choice award".\nThe selecting interface opens from the flag on the top right and allows player to select a certain number of rewards received.',
               ],
             },
             {
               type: 'stage',
               width: 'wide',
               image: { src: rewardsSelect, alt: 'Select your reward screen with reward categories and items' },
-              overlays: [{ src: flags, alt: 'Flags with crew members and claimable rewards', x: 823.9, y: -52.7, width: 318.1, height: 197.1 }],
+              overlays: [{ src: flags, alt: 'Flags with crew members and claimable rewards', x: 834.5, y: -28.1, width: 297, height: 147.75, rotate: 10 }],
             },
             {
               type: 'stage',
               pad: 28,
-              image: { src: rewardsSelectStates, alt: 'Reward card states: basic, chosen and limited, default and hover' },
-              backdrop: { src: rewardsSelectBg, x: -159, y: -64, width: 1078, height: 606 },
-              // Плакат Gas Mask (BP_2023_Decal) из макета: добавить, когда будет файл
+              image: { src: rewardsSelectStates, alt: 'Reward card states: basic, chosen and limited, default and hover', style: 'plain', fullscreen: false },
+              backdrop: { src: rewardsSelectBg, mask: maskRewards },
+              overlays: [{ src: decalGasMask, alt: 'Poster: In the zone put on your gas mask', x: -341.2, y: 283, width: 360, height: 270, rotate: -15 }],
             },
             { type: 'divider' },
           ],
@@ -312,7 +313,7 @@ export const battlePass: CaseStory = {
             {
               type: 'text',
               paragraphs: [
-                'For collaborative launches where crew members have their own unique voiceovers, we make a separate screen so the player can listen in, look at all the characters and figure out how to get them.',
+                'For collaborative launches where crew members have their own unique voiceovers,\nwe make a separate screen so the player can listen in, look at all the characters and figure out how to get them.',
               ],
             },
             { type: 'videos', videos: [{ src: crew1, alt: 'Unique crew screen, first example', ratio: '1200 / 674' }] },
