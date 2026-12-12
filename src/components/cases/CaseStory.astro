@@ -19,13 +19,15 @@ const { story } = Astro.props;
   <header class="story__intro">
     <Image
       class="story__preview"
-      src={story.cover}
+      src={story.preview ?? story.cover}
       alt=""
       widths={[400, 800]}
       sizes="400px"
       loading="eager"
     />
-    <h1 class="h2">{story.name} — {story.tagline}</h1>
+    <h1 class="h2">
+      {story.heading ? story.heading.map((line, i) => <>{i > 0 && <br />}{line}</>) : `${story.name} — ${story.tagline}`}
+    </h1>
     {[story.summary].flat().map((paragraph) => <p class="body">{paragraph}</p>)}
     {
       story.links?.length && (
@@ -44,16 +46,20 @@ const { story } = Astro.props;
 
   {
     story.chapters.map((chapter) => (
-      <section class="story__chapter" aria-labelledby={chapter.id}>
-        <h2 class="story__h1 h1" id={chapter.id}>
-          {chapter.title}
-        </h2>
+      <section class="story__chapter" aria-labelledby={chapter.title ? chapter.id : undefined}>
+        {chapter.title && (
+          <h2 class="story__h1 h1" id={chapter.id}>
+            {chapter.title}
+          </h2>
+        )}
         {chapter.blocks && <Blocks blocks={chapter.blocks} />}
         {chapter.steps?.map((step) => (
-          <section class="story__step" aria-labelledby={step.id}>
-            <h3 class="story__h2 h2" id={step.id}>
-              {step.title}
-            </h3>
+          <section class="story__step" aria-labelledby={step.title ? step.id : undefined}>
+            {step.title && (
+              <h3 class="story__h2 h2" id={step.id}>
+                {step.title}
+              </h3>
+            )}
             <Blocks blocks={step.blocks} />
           </section>
         ))}

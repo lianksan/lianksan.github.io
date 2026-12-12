@@ -53,6 +53,13 @@ const full = (await getImage({ src, format: 'webp', quality: 90 })).src;
     background: var(--color-placeholder);
   }
 
+  /* Картинка на прозрачном фоне в тёмной карточке с рамкой */
+  .case-image--frame {
+    border: 1px solid var(--color-line);
+    border-radius: var(--case-radius, 20px);
+    background: var(--color-placeholder);
+  }
+
   .case-image--screen {
     border-radius: var(--case-radius, 20px);
     background: var(--color-placeholder);
@@ -72,6 +79,7 @@ const full = (await getImage({ src, format: 'webp', quality: 90 })).src;
     }
 
     .case-image--screen,
+    .case-image--frame,
     .case-image--card {
       border-radius: 12px;
     }

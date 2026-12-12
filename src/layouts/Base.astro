@@ -12,13 +12,15 @@ interface Props {
   current?: Page;
   /** Без сайдбара и меню сайта: у страницы своя навигация (кейсы) */
   bare?: boolean;
+  /** Тёмная тема страницы (кейс Battle Pass) */
+  theme?: 'light' | 'dark';
 }
 
-const { title, description, current, bare = false } = Astro.props;
+const { title, description, current, bare = false, theme = 'light' } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en" transition:animate="none">
+<html lang="en" data-theme={theme} transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <!-- viewport-fit=cover: страница рисуется до краёв экрана, под прозрачными панелями Safari -->

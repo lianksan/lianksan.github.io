@@ -1,5 +1,6 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource/dm-mono/300.css';
+@import '@fontsource/shadows-into-light/400.css';
 
 /* Токены из стилей Figma-файла liankevich.com */
 :root {
@@ -11,6 +12,10 @@
   --color-tile-border: rgba(17, 17, 17, 0.1);
   --color-frame-border: rgba(17, 17, 17, 0.2);
   --color-bg: #f9f9f9;
+  /* Заглушка будущего материала в кейсе и подложка меню кейса */
+  --color-case-placeholder: #444;
+  --color-menu-highlight: rgba(17, 17, 17, 0.05);
+  --font-handwritten: 'Shadows Into Light', cursive;
 
   --underline-primary: rgba(17, 17, 17, 0.1);
   /* Ссылки внутри текста (подписи шотов) */
@@ -30,6 +35,24 @@
 
   /* Единственные плавные переходы на сайте: стрелки ↗ и наклон аватара/иконок */
   --motion-hover: 0.14s ease-out;
+}
+
+/* Тёмная тема страницы кейса (Base theme="dark"): те же токены, другие значения */
+html[data-theme='dark'] {
+  --color-primary: #fefeec;
+  --color-secondary: #868678;
+  --color-line: #31312e;
+  --color-placeholder: #212121;
+  --color-surface: #212121;
+  --color-tile-border: rgba(254, 254, 236, 0.1);
+  --color-frame-border: rgba(254, 254, 236, 0.2);
+  --color-bg: #171717;
+  --color-case-placeholder: #212121;
+  --color-menu-highlight: rgba(254, 254, 236, 0.08);
+  --underline-primary: rgba(254, 254, 236, 0.1);
+  --color-accent: #629ff0;
+  --underline-accent: rgba(98, 159, 240, 0.3);
+  color-scheme: dark;
 }
 
 /* Все анимации и переходы — мгновенные */

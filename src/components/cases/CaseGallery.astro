@@ -1,6 +1,7 @@
 ---
 import CaseImage from './CaseImage.astro';
-import type { CaseBlock } from '../../data/stories/types';
+import CaseVideos from './CaseVideos.astro';
+import type { CaseBlock, CaseVideo } from '../../data/stories/types';
 
 type Props = Omit<Extract<CaseBlock, { type: 'gallery' }>, 'type'>;
 
@@ -22,6 +23,8 @@ const sizesFor = (span: number) => {
         <div class="case-gallery__item" style={span > 1 ? `grid-column: span ${span}` : undefined}>
           {'placeholder' in image ? (
             <div class="case-gallery__placeholder" style={`aspect-ratio: ${image.ratio}`} role="img" aria-label={`${image.placeholder} (coming soon)`} />
+          ) : typeof image.src === 'string' ? (
+            <CaseVideos videos={[image as CaseVideo]} width={width} />
           ) : (
             <CaseImage image={{ ...image, style: image.style ?? style }} sizes={sizesFor(span)} />
           )}
@@ -50,8 +53,9 @@ const sizesFor = (span: number) => {
 
   /* Заглушка будущего материала, как в макете */
   .case-gallery__placeholder {
+    border: 1px solid var(--color-line);
     border-radius: 20px;
-    background: var(--color-secondary);
+    background: var(--color-case-placeholder);
   }
 
   @media (max-width: 959px) {

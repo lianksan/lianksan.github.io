@@ -1,0 +1,47 @@
+---
+interface Props {
+  columns: { title: string; text: string }[];
+}
+
+const { columns } = Astro.props;
+---
+
+<!-- Колонки по макету: заголовок H2 и текст, колонка текста 760 px, зазор 12 px -->
+<div class="case-columns">
+  {
+    columns.map((column) => (
+      <div class="case-columns__item">
+        <h3 class="h2">{column.title}</h3>
+        <p class="body">{column.text}</p>
+      </div>
+    ))
+  }
+</div>
+
+<style>
+  .case-columns {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    max-width: var(--column-width);
+  }
+
+  .case-columns__item {
+    display: flex;
+    flex: 1 0 0;
+    flex-direction: column;
+    gap: 28px;
+    min-width: 0;
+  }
+
+  @media (max-width: 959px) {
+    .case-columns {
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .case-columns__item {
+      gap: 12px;
+    }
+  }
+</style>

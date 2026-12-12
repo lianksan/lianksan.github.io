@@ -1,0 +1,68 @@
+---
+import { Image } from 'astro:assets';
+import { imageMeta } from '../../utils/image';
+import type { CaseBlock } from '../../data/stories/types';
+
+type Props = Omit<Extract<CaseBlock, { type: 'row' }>, 'type'>;
+
+const { images, height, gap = 12, width = 'text', clip = false, offset = 0, pullUp = 0 } = Astro.props;
+---
+
+<!-- Картинки в ряд одной высоты (декали, щиты): ширина каждой — по её пропорциям -->
+<div
+  class:list={['case-row', `case-row--${width}`, { 'case-row--clip': clip }]}
+  style={`--row-height: ${height}px; --row-gap: ${gap}px; --row-offset: ${offset}px; --row-pull: ${pullUp}px`}
+>
+  <div class="case-row__track">
+    {
+      images.map((image) => {
+        const meta = imageMeta(image.src);
+        const w = Math.round((height * meta.width) / meta.height);
+        return <Image src={image.src} alt={image.alt} width={w} height={height} densities={[1, 2]} />;
+      })
+    }
+  </div>
+</div>
+
+<style>
+  .case-row {
+    width: 100%;
+    margin-top: calc(var(--row-pull) * -1);
+  }
+
+  .case-row--text {
+    max-width: var(--column-width);
+  }
+
+  .case-row--wide {
+    max-width: var(--column-wide);
+  }
+
+  .case-row__track {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--row-gap);
+  }
+
+  .case-row__track :global(img) {
+    width: auto;
+    max-width: none;
+    height: var(--row-height);
+  }
+
+  /* Обрезанный ряд: начало сдвинуто, всё, что не влезло по ширине блока, скрыто */
+  .case-row--clip {
+    overflow: hidden;
+  }
+
+  .case-row--clip .case-row__track {
+    flex-wrap: nowrap;
+    margin-left: var(--row-offset);
+  }
+
+  @media (max-width: 959px) {
+    .case-row__track :global(img) {
+      height: calc(var(--row-height) * 0.6);
+    }
+  }
+</style>

@@ -15,7 +15,7 @@ const { story } = Astro.props as { story: Story };
 ---
 
 <!-- Страница кейса: слева меню кейса (назад и оглавление), справа содержимое -->
-<Base title={`${story.name} case study — Paulik`} description={story.description} bare>
+<Base title={`${story.name} case study — Paulik`} description={story.description} bare theme={story.theme}>
   <div class="case-page">
     <CaseMenu chapters={story.chapters} />
     <main class="case-page__content">
@@ -28,6 +28,8 @@ const { story } = Astro.props as { story: Story };
 
 <style>
   .case-page {
+    /* Декор в блоках кейса выходит за колонку, но не должен давать горизонтальную прокрутку */
+    overflow-x: clip;
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;

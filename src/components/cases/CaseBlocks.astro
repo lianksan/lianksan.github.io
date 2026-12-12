@@ -1,7 +1,10 @@
 ---
 import CaseText from './CaseText.astro';
 import CaseGallery from './CaseGallery.astro';
-import CaseTimeline from './CaseTimeline.astro';
+import CaseColumns from './CaseColumns.astro';
+import CaseRow from './CaseRow.astro';
+import CaseStage from './CaseStage.astro';
+import CaseNotes from './CaseNotes.astro';
 import CaseVideos from './CaseVideos.astro';
 import type { CaseBlock } from '../../data/stories/types';
 
@@ -16,8 +19,16 @@ const { blocks } = Astro.props;
   blocks.map((block) =>
     block.type === 'text' ? (
       <CaseText paragraphs={block.paragraphs} />
-    ) : block.type === 'timeline' ? (
-      <CaseTimeline />
+    ) : block.type === 'columns' ? (
+      <CaseColumns columns={block.columns} />
+    ) : block.type === 'row' ? (
+      <CaseRow {...block} />
+    ) : block.type === 'stage' ? (
+      <CaseStage {...block} />
+    ) : block.type === 'notes' ? (
+      <CaseNotes left={block.left} right={block.right} />
+    ) : block.type === 'divider' ? (
+      <hr class="case-divider" />
     ) : block.type === 'videos' ? (
       <CaseVideos videos={block.videos} columns={block.columns} width={block.width} />
     ) : (
@@ -25,3 +36,14 @@ const { blocks } = Astro.props;
     ),
   )
 }
+
+<style>
+  .case-divider {
+    width: 100%;
+    max-width: var(--column-wide);
+    height: 0;
+    margin: 0;
+    border: none;
+    border-top: 1px solid var(--color-line);
+  }
+</style>

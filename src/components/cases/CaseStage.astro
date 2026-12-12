@@ -1,0 +1,99 @@
+---
+import { Image } from 'astro:assets';
+import CaseImage from './CaseImage.astro';
+import { imageMeta } from '../../utils/image';
+import type { CaseBlock } from '../../data/stories/types';
+
+type Props = Omit<Extract<CaseBlock, { type: 'stage' }>, 'type'>;
+
+const { image, width = 'text', pad = 0, backdrop, overlays = [] } = Astro.props;
+const max = width === 'wide' ? 960 : 760;
+const sizes = `(max-width: 959px) calc(100vw - 32px), ${max}px`;
+---
+
+<!--
+  Картинка со «сценой»: подложка-свечение позади (шире колонки) и декор поверх, как в макете.
+  Подложка и декор выходят за колонку, поэтому на узких экранах скрыты.
+-->
+<div class:list={['case-stage', `case-stage--${width}`]} style={`--stage-pad: ${pad}px`}>
+  {
+    backdrop && (
+      <div
+        class="case-stage__backdrop"
+        style={`left: ${backdrop.x}px; top: ${backdrop.y}px; width: ${backdrop.width}px; height: ${backdrop.height}px`}
+        aria-hidden="true"
+      >
+        <Image src={backdrop.src} alt="" widths={[1200, 1734]} sizes="1200px" />
+      </div>
+    )
+  }
+  <div class="case-stage__image">
+    <CaseImage image={image} sizes={sizes} />
+  </div>
+  {
+    overlays.map((o) => (
+      <Image
+        class="case-stage__overlay"
+        src={o.src}
+        alt={o.alt}
+        width={o.width}
+        height={o.height}
+        densities={[1, 2]}
+        style={`left: ${o.x}px; top: ${o.y}px; width: ${o.width}px; height: ${o.height}px`}
+      />
+    ))
+  }
+</div>
+
+<style>
+  .case-stage {
+    position: relative;
+    width: 100%;
+    padding-block: var(--stage-pad);
+  }
+
+  .case-stage--text {
+    max-width: var(--column-width);
+  }
+
+  .case-stage--wide {
+    max-width: var(--column-wide);
+  }
+
+  .case-stage__image {
+    position: relative;
+  }
+
+  /* Подложка центрируется в своей рамке и растворяется к краям */
+  .case-stage__backdrop {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    pointer-events: none;
+    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 45%, transparent 100%);
+    mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 45%, transparent 100%);
+  }
+
+  .case-stage__backdrop :global(img) {
+    width: 1200px;
+    max-width: none;
+    height: auto;
+  }
+
+  .case-stage__overlay {
+    position: absolute;
+    z-index: 1;
+    max-width: none;
+    object-fit: cover;
+    object-position: left top;
+    pointer-events: none;
+  }
+
+  @media (max-width: 1439px) {
+    .case-stage__backdrop,
+    .case-stage__overlay {
+      display: none;
+    }
+  }
+</style>
