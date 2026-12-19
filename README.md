@@ -1,13 +1,7 @@
 # liankevich.com
 
-Personal site of Paulik Liankevich, product designer. Built with [Astro](https://astro.build) and deployed to GitHub Pages: https://lianksan.github.io
-
-## Development
-
-```bash
-npm install
-npx astro dev --port 4400
-```
+Personal site of Paulik Liankevich, product designer.
+Built with [Astro](https://astro.build) and deployed to GitHub Pages: https://lianksan.github.io
 
 ## Structure
 
