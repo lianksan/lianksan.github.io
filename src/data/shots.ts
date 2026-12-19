@@ -117,7 +117,7 @@ export const shotSections: ShotSection[] = [
       },
       {
         caption:
-          'A simple [QR code generator](https://lianksan.github.io/QR-Machine/). Got fed up and vibe-coded it, because everywhere else asked me to pay, sign up or watch ads.',
+          'A simple [QR code generator](https://lianksan.github.io/qr-barcode-projector/). Got fed up and vibe-coded it, because everywhere else asked me to pay, sign up or watch ads.',
         rows: [[{ src: qrMachine, poster: poster('qr-machine'), ratio: '880 / 495', alt: 'QR Machine' }]],
       },
       {

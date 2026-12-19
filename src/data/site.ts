@@ -59,7 +59,7 @@ export const products: Product[] = [
   },
   {
     name: 'QR Machine',
-    href: 'https://lianksan.github.io/QR-Machine/',
+    href: 'https://lianksan.github.io/qr-barcode-projector/',
     description: 'Fully free QR generator',
     category: 'web',
     appIcon: qrMachineApp,
@@ -67,7 +67,7 @@ export const products: Product[] = [
   },
   {
     name: 'Proportion',
-    href: 'https://lianksan.github.io/Proportion/',
+    href: 'https://lianksan.github.io/ratio-calc/',
     // В макете «calculaction» — похоже на опечатку
     description: 'Fast ratio calculation',
     category: 'web',
